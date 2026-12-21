@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Algorithm Tables · Algo Stuff</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="style.css">
+<!-- Loaded synchronously (no defer) so they exist before app.js runs. -->
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body data-root="" data-page="tables">
+<header class="page-title">
+  <h1>Algorithm Tables</h1>
+  <p class="lead">Algorithms for classic problems, by running time, in the classic model and in the distributed setting.</p>
+</header>
+<nav id="tabs" role="tablist" aria-label="Model"></nav>
+<div id="errors" hidden></div>
+<section id="diagram-wrap">
+  <svg id="diagram" viewBox="0 0 900 345" role="img" aria-label="Complexity classes diagram"></svg>
+  <p class="diagram-note">Placement is for the decision version of each problem, assuming P &ne; NP. Click a class name or a problem to see its definition.</p>
+  <details class="static-fig"><summary>Static version of this diagram (rendered with manim)</summary><img src="assets/figures/fig-complexity-classes.png" alt="Complexity classes: P inside NP, NP-hard overlapping NP in NP-complete"></details>
+</section>
+<div id="legend" hidden></div>
+<main>
+  <div id="table-wrap">
+    <table id="table"></table>
+    <div id="columns"></div>
+  </div>
+  <aside id="detail"><p class="hint">Click a column name for the exact problem definition, or a cell for its algorithms.</p></aside>
+</main>
+
+<section id="reference">
+  <h2>Definitions</h2>
+  <p>Weakly / strongly / pseudo-polynomial running times and asymptotic notation are defined in <a href="topics/running-time.html">Algorithms &amp; Background &rarr; Running-time definitions</a>.</p>
+</section>
+
+<script src="js/site.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/manifest.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

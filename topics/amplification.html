@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Probabilistic algorithms and amplification &middot; Algo Stuff</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body class="doc-page" data-root="../" data-page="background">
+
+<div class="doc-layout">
+<nav id="toc"></nav>
+<article class="doc">
+
+<h1>Probabilistic algorithms and amplification</h1>
+<p class="lead">Probability tools, Las Vegas and Monte Carlo algorithms, and how many independent runs make the error as small as we want.</p>
+
+<!-- ===================================================================== -->
+<h2 id="sec-prob">Probability background</h2>
+
+<p>Notation: $X, Y, X_i$ are random variables (r.v.), $\mu = \mathbb{E}[X]$, $\sigma^2 = \operatorname{Var}(X)$. All r.v. here are discrete.</p>
+
+<!-- ---------------------------------------------------------------------- -->
+<h3 id="sec-var">Variance rules</h3>
+
+<div class="env def" id="def-var">
+<p>$$\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big].$$</p>
+</div>
+
+<div class="env def" id="def-cov">
+<p>$$\operatorname{Cov}(X, Y) = \mathbb{E}\big[(X - \mathbb{E}[X])(Y - \mathbb{E}[Y])\big].$$</p>
+</div>
+
+<div class="env rule" id="rule-var-formula">
+<p>$\operatorname{Var}(X) = \mathbb{E}[X^2] - \mathbb{E}[X]^2$.</p>
+</div>
+<div class="proof">
+<p>Expand the square and use linearity of expectation ($\mu$ is a constant):</p>
+<p>$$\mathbb{E}[(X-\mu)^2] = \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2 = \mathbb{E}[X^2] - 2\mu^2 + \mu^2 = \mathbb{E}[X^2] - \mu^2.$$</p>
+</div>
+
+<div class="env rule" id="rule-var-affine">
+<p>$\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$ for constants $a, b$.</p>
+</div>
+<div class="proof">
+<p>The mean of $aX+b$ is $a\mu + b$, so</p>
+<p>$$\operatorname{Var}(aX+b) = \mathbb{E}\big[(aX + b - a\mu - b)^2\big] = \mathbb{E}\big[a^2 (X-\mu)^2\big] = a^2 \operatorname{Var}(X).$$</p>
+</div>
+
+<div class="env rule" id="rule-var-sum">
+<p>$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.</p>
+</div>
+<div class="proof">
+<p>Write $\tilde X = X - \mathbb{E}[X]$ and $\tilde Y = Y - \mathbb{E}[Y]$.</p>
+<p>Then</p>
+<p>$$\operatorname{Var}(X+Y) = \mathbb{E}[(\tilde X + \tilde Y)^2] = \mathbb{E}[\tilde X^2] + \mathbb{E}[\tilde Y^2] + 2\mathbb{E}[\tilde X \tilde Y].$$</p>
+</div>
+
+<div class="env rule" id="rule-indep">
+<p>If $X, Y$ are independent then $\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$, so $\operatorname{Cov}(X,Y) = 0$.</p>
+</div>
+<div class="proof">
+<ol class="steps">
+<li><p><em>$\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$.</em> Independence gives $\Pr[X=x,\, Y=y] = \Pr[X=x]\Pr[Y=y]$, so the double sum splits into two separate sums:</p>
+<p>$$\begin{aligned}\mathbb{E}[XY] &amp;= \sum_{x}\sum_{y} xy \Pr[X=x,\, Y=y] \\ &amp;= \Big(\sum_{x} x\Pr[X=x]\Big)\Big(\sum_{y} y\Pr[Y=y]\Big) = \mathbb{E}[X]\,\mathbb{E}[Y].\end{aligned}$$</p></li>
+<li><p><em>Covariance formula.</em> With $\mu_X = \mathbb{E}[X]$, $\mu_Y = \mathbb{E}[Y]$ (constants), expand and use linearity:</p>
+<p>$$\operatorname{Cov}(X,Y) = \mathbb{E}[XY - \mu_Y X - \mu_X Y + \mu_X\mu_Y] = \mathbb{E}[XY] - \mu_X\mu_Y.$$</p></li>
+<li><p>By (1), $\mathbb{E}[XY] = \mu_X\mu_Y$, so $\operatorname{Cov}(X,Y) = 0$.</p></li>
+</ol>
+</div>
+
+<p>The converse is false: $\operatorname{Cov}(X,Y) = 0$ does not imply independence.</p>
+
+<div class="env rule" id="rule-pairwise-sum" data-title="sum of pairwise independent variables">
+<p>If $X_1, \dots, X_n$ are pairwise independent, then</p>
+<p>$$\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = \sum_{i=1}^n \operatorname{Var}(X_i).$$</p>
+</div>
+<div class="proof">
+<p>Expanding the square as in <a class="ref" href="#rule-var-sum"></a>:</p>
+<p>$$\operatorname{Var}\Big(\sum_i X_i\Big) = \sum_i \operatorname{Var}(X_i) + \sum_{i \ne j} \operatorname{Cov}(X_i, X_j).$$</p>
+<p>Every pair $(i,j)$ with $i \ne j$ is independent, so by <a class="ref" href="#rule-indep"></a> each covariance is $0$.</p>
+</div>
+
+<p>Why this matters: <a class="ref" href="#rule-pairwise-sum"></a> needs only <em>pairwise</em> independence. Chebyshev itself needs no independence. Pairwise independence is only needed to compute $\operatorname{Var}(\sum_i X_i)$, which we do before applying Chebyshev to a sum.</p>
+
+<div class="env rule" id="rule-bernoulli" data-title="Bernoulli">
+<p>If $X \in \{0,1\}$ with $\Pr[X=1] = p$, then $\mathbb{E}[X] = p$ and $\operatorname{Var}(X) = p(1-p)$.</p>
+</div>
+<div class="proof">
+<p>$X^2 = X$, so $\mathbb{E}[X^2] = p$. By <a class="ref" href="#rule-var-formula"></a>, $\operatorname{Var}(X) = p - p^2$.</p>
+</div>
+
+<div class="env rem" id="consequence-bernoulli-sum" data-title="Consequence">
+<p>If $X = X_1 + \dots + X_t$ with pairwise independent Bernoulli($p$) variables, then</p>
+<p>$$\mathbb{E}[X] = tp, \qquad \operatorname{Var}(X) = t\,p(1-p).$$</p>
+</div>
+
+<!-- ---------------------------------------------------------------------- -->
+<h3 id="sec-indep">Pairwise independence and mutual independence</h3>
+
+<div class="env def" id="def-pairwise" data-title="pairwise independent">
+<p>$X_1, \dots, X_n$ are pairwise independent if for every $i \ne j$ and all values $a, b$:</p>
+<p>$$\Pr[X_i = a,\ X_j = b] = \Pr[X_i = a]\Pr[X_j = b].$$</p>
+</div>
+
+<div class="env def" id="def-mutual" data-title="mutually independent">
+<p>$X_1, \dots, X_n$ are mutually independent if for every subset $S \subseteq \{1,\dots,n\}$ and all values $a_i$:</p>
+<p>$$\Pr\Big[\bigcap_{i \in S} \{X_i = a_i\}\Big] = \prod_{i \in S} \Pr[X_i = a_i].$$</p>
+</div>
+
+<p><strong>Relation.</strong> Mutual independence implies pairwise independence (take $|S| = 2$). The opposite direction is false.</p>
+
+<p><strong>Counterexample.</strong> Let $X_1, X_2$ be independent fair bits and $X_3 = X_1 \oplus X_2$.</p>
+
+<ul>
+<li>Pairwise independent: for every pair, all 4 value combinations have probability $1/4$. For example, $\Pr[X_1 = 1, X_3 = 1] = \Pr[X_1=1, X_2=0] = 1/4 = \Pr[X_1=1]\Pr[X_3=1]$.</li>
+<li>Not mutually independent: $X_3$ is determined by $X_1, X_2$. $\Pr[X_1=X_2=X_3=1] = 0 \ne 1/8$.</li>
+</ul>
+
+<p><strong>Where each one is used.</strong></p>
+
+<ul>
+<li>Chebyshev applied to a sum (weak law of large numbers, majority vote): Chebyshev needs no independence, but computing $\operatorname{Var}(\sum X_i)$ does, and pairwise independence is enough (<a class="ref" href="#rule-pairwise-sum"></a>).</li>
+<li>Chernoff: needs mutual independence (the proof factors $\mathbb{E}[\prod_i e^{tX_i}]$ into a product).</li>
+<li>Independent repetitions of an algorithm with fresh random bits are mutually independent.</li>
+</ul>
+
+<!-- ---------------------------------------------------------------------- -->
+<h3 id="sec-markov">Markov's inequality</h3>
+
+<div class="env thm" id="thm-markov" data-title="Markov">
+<p>Let $X \ge 0$ be a r.v. and $a > 0$. Then</p>
+<p>$$\Pr[X \ge a] \le \frac{\mathbb{E}[X]}{a}.$$</p>
+</div>
+<div class="proof">
+<ol class="steps">
+<li><p>Since $X \ge 0$, dropping the part of the sum where $X &lt; a$ can only decrease it:</p>
+<p>$$\mathbb{E}[X] = \sum_{x} x \Pr[X = x] \ \ge\ \sum_{x \ge a} x \Pr[X = x].$$</p></li>
+<li><p>On the remaining terms $x \ge a$:</p>
+<p>$$\sum_{x \ge a} x \Pr[X = x] \ \ge\ a \sum_{x \ge a} \Pr[X = x] = a \Pr[X \ge a].$$</p></li>
+<li><p>Combine (1) and (2) and divide by $a$.</p></li>
+</ol>
+</div>
+
+<p>Notes:</p>
+<ul>
+<li>Needs only $X \ge 0$ and the expectation. No independence.</li>
+<li>It is weak: it gives $1/a$-type decay only.</li>
+</ul>
+
+<!-- ---------------------------------------------------------------------- -->
+<h3 id="sec-chebyshev">Chebyshev's inequality</h3>
+
+<div class="env thm" id="thm-chebyshev" data-title="Chebyshev">
+<p>Let $X$ have mean $\mu$ and variance $\sigma^2$, and let $a > 0$. Then</p>
+<p>$$\Pr\big[\,|X - \mu| \ge a\,\big] \le \frac{\operatorname{Var}(X)}{a^2}.$$</p>
+</div>
+<div class="proof">
+<ol class="steps">
+<li><p>The event $|X-\mu| \ge a$ is the same event as $(X-\mu)^2 \ge a^2$.</p></li>
+<li><p>$(X-\mu)^2 \ge 0$, so Markov applies to it:</p>
+<p>$$\Pr[(X-\mu)^2 \ge a^2] \le \frac{\mathbb{E}[(X-\mu)^2]}{a^2} = \frac{\operatorname{Var}(X)}{a^2}.$$</p></li>
+</ol>
+</div>
+
+<p>Notes:</p>
+<ul>
+<li>It is Markov applied to the squared deviation.</li>
+<li>With $X = X_1 + \dots + X_t$ pairwise independent, $\operatorname{Var}(X) = \sum \operatorname{Var}(X_i)$ grows only linearly in $t$, while the deviation $a$ can be linear in $t$. This is what gives the decay in $t$.</li>
+</ul>
+
+<!-- ---------------------------------------------------------------------- -->
+<h3 id="sec-wlln">Weak law of large numbers</h3>
+
+<div class="env thm" id="thm-wlln" data-title="weak law of large numbers">
+<p>Let $X_1, \dots, X_n$ be pairwise independent with the same mean $\mu$ and the same variance $\sigma^2$. Let $\bar X = \frac{1}{n}\sum_{i=1}^n X_i$. Then for every $\varepsilon > 0$:</p>
+<p>$$\Pr\big[\,|\bar X - \mu| \ge \varepsilon\,\big] \le \frac{\sigma^2}{n\varepsilon^2} \ \xrightarrow[n \to \infty]{}\ 0.$$</p>
+</div>
+<div class="proof">
+<ol class="steps">
+<li><p>By linearity, $\mathbb{E}[\bar X] = \mu$.</p></li>
+<li><p>By <a class="ref" href="#rule-var-affine"></a> and <a class="ref" href="#rule-pairwise-sum"></a>:</p>
+<p>$$\operatorname{Var}(\bar X) = \frac{1}{n^2}\sum_{i=1}^n \operatorname{Var}(X_i) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}.$$</p></li>
+<li><p>Chebyshev with $a = \varepsilon$:</p>
+<p>$$\Pr[|\bar X - \mu| \ge \varepsilon] \le \frac{\operatorname{Var}(\bar X)}{\varepsilon^2} = \frac{\sigma^2}{n\varepsilon^2}.$$</p></li>
+</ol>
+</div>
+
+<p>Meaning: the average of many repetitions gets close to the mean. The rate we get here is only $1/n$. Chernoff gives a much faster rate, but needs mutual independence.</p>
+
+<!-- ---------------------------------------------------------------------- -->
+<h3 id="sec-chernoff">Chernoff bound</h3>
+
+<p><strong>Setting.</strong> $X_1, \dots, X_n$ are <em>mutually independent</em>, $X_i \in \{0,1\}$, $\Pr[X_i = 1] = p_i$. Let $X = \sum_i X_i$ and $\mu = \mathbb{E}[X] = \sum_i p_i$.</p>
+
+<div class="env thm" id="thm-chernoff" data-title="Chernoff">
+<p>$$\text{(upper tail)} \qquad \Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2 \mu / (2+\delta)}, \qquad \delta \ge 0,$$</p>
+<p>$$\text{(lower tail)} \qquad \Pr[X \le (1-\delta)\mu] \le e^{-\delta^2 \mu / 2}, \qquad 0 &lt; \delta &lt; 1,$$</p>
+<p>$$\text{(two-sided)} \qquad \Pr[\,|X-\mu| \ge \delta\mu\,] \le 2e^{-\delta^2 \mu / 3}, \qquad 0 &lt; \delta &lt; 1.$$</p>
+</div>
+
+<p>The bound is exponentially small in $\mu$, and so exponentially small in $n$ when $\mu$ grows with $n$.</p>
+
+<div class="proof" data-of="the upper tail">
+<ol class="steps">
+<li><p><em>Exponentiate (why: to turn a sum into a product).</em> For any $s > 0$ the map $x \mapsto e^{sx}$ is increasing, and $e^{sX} \ge 0$, so by Markov:</p>
+<p>$$\Pr[X \ge (1+\delta)\mu] = \Pr\big[e^{sX} \ge e^{s(1+\delta)\mu}\big] \le \frac{\mathbb{E}[e^{sX}]}{e^{s(1+\delta)\mu}}.$$</p></li>
+<li><p><em>Factor (this is where mutual independence is used).</em></p>
+<p>$$\mathbb{E}[e^{sX}] = \mathbb{E}\Big[\prod_i e^{sX_i}\Big] = \prod_i \mathbb{E}[e^{sX_i}].$$</p></li>
+<li><p><em>Compute one factor.</em> $X_i$ is $1$ with probability $p_i$ and $0$ otherwise, so</p>
+<p>$$\mathbb{E}[e^{sX_i}] = 1 - p_i + p_i e^s = 1 + p_i(e^s - 1) \le e^{p_i(e^s - 1)},$$</p>
+<p>using $1 + y \le e^y$.</p></li>
+<li><p><em>Multiply the factors.</em></p>
+<p>$$\mathbb{E}[e^{sX}] \le \prod_i e^{p_i(e^s - 1)} = e^{\mu(e^s - 1)}.$$</p></li>
+<li><p><em>Plug into (1) and choose $s$.</em></p>
+<p>$$\Pr[X \ge (1+\delta)\mu] \le \exp\big(\mu(e^s - 1) - s(1+\delta)\mu\big).$$</p>
+<p>The best $s$ is $s = \ln(1+\delta)$ (it minimizes the exponent), which is positive. This gives</p>
+<p>$$\Pr[X \ge (1+\delta)\mu] \le \exp\big(\mu\,[\delta - (1+\delta)\ln(1+\delta)]\big).$$</p></li>
+<li><p><em>Simplify.</em> Claim: for $\delta \ge 0$,</p>
+<p>$$\ln(1+\delta) \ge \frac{2\delta}{2+\delta}.$$</p>
+<p>Let $h(\delta) = \ln(1+\delta) - \frac{2\delta}{2+\delta}$. Then $h(0) = 0$ and</p>
+<p>$$\begin{aligned}h'(\delta) &amp;= \frac{1}{1+\delta} - \frac{4}{(2+\delta)^2} \\ &amp;= \frac{(2+\delta)^2 - 4(1+\delta)}{(1+\delta)(2+\delta)^2} \\ &amp;= \frac{\delta^2}{(1+\delta)(2+\delta)^2} \ \ge\ 0.\end{aligned}$$</p>
+<p>So $h$ is non-decreasing and $h \ge 0$, which proves the claim.</p>
+<p>Use the claim in the exponent of (5):</p>
+<p>$$\begin{aligned}\delta - (1+\delta)\ln(1+\delta) &amp;\le\ \delta - (1+\delta)\frac{2\delta}{2+\delta} \\ &amp;= \frac{\delta(2+\delta) - 2\delta(1+\delta)}{2+\delta} = -\frac{\delta^2}{2+\delta}.\end{aligned}$$</p>
+<p>Hence $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/(2+\delta)}$.</p></li>
+</ol>
+</div>
+
+<p><strong>Lower tail and two-sided bound.</strong> They are proved with the same idea: exponentiate, factor using mutual independence, bound each factor with $1+y \le e^y$, and choose $s$ to minimize the exponent. For the lower tail the exponent is $-sX$ with $s = -\ln(1-\delta)$. The two-sided bound follows from the union bound on the two tails.</p>
+
+<!-- ===================================================================== -->
+<h2 id="sec-prob-alg">Probabilistic algorithms</h2>
+
+<h3 id="sec-what">What is a probabilistic algorithm</h3>
+
+<p>A probabilistic algorithm may, besides reading its input, draw random numbers (random bits) while it runs. Therefore its output and its running time are random variables.</p>
+
+<p>Important points:</p>
+
+<ul>
+<li>The probability is only over the algorithm's own random choices, not over the input.</li>
+<li>The requirements must hold for <em>every</em> input, including the worst one.</li>
+<li>The gain: a probabilistic algorithm is often simpler or faster than any known deterministic one.</li>
+</ul>
+
+<h3 id="sec-types">Types of probabilistic algorithms</h3>
+
+<p><strong>Las Vegas.</strong> Always correct. The running time is a random variable, so we measure its expectation.</p>
+
+<p>Example: QuickSort with a random pivot sorts every input in expected time $O(n \log n)$.</p>
+
+<p><strong>Monte Carlo.</strong> The running time is always bounded. The answer may be wrong, with bounded probability.</p>
+
+<p><strong>Error types: decision problems only.</strong> A decision problem has two possible answers, True and False. The terms "one-sided" and "two-sided" error are defined only for such problems. For other problems (for example search problems, like "find the index of a cell holding $1$") we only say that the algorithm is correct with probability at least $p$.</p>
+
+<p>For a decision problem, a Monte Carlo algorithm has one of two kinds of error:</p>
+
+<ul>
+<li><strong>One-sided error.</strong> If the correct answer is True, the algorithm always says True. If the correct answer is False, it says False with probability at least $1/2$ (it is wrong with probability at most $1/2$). Consequence: an answer of False is always correct, but an answer of True may be wrong.</li>
+<li><strong>Two-sided error.</strong> On every input, whatever the correct answer is, it is wrong with probability at most $1/3$. Neither answer is certain.</li>
+</ul>
+
+<p>(The constants $1/2$ and $1/3$ are the ones used in the tutorial. Any constant works, as long as it keeps the algorithm better than a coin flip. See <a class="ref" href="#sec-amp"></a>.)</p>
+
+<h3 id="sec-lv-mc">Las Vegas versus Monte Carlo</h3>
+
+<p>Each type can be converted into the other, under conditions.</p>
+
+<figure class="fig" id="fig-lv-mc">
+<img src="../assets/figures/fig-lv-mc.png" alt="Las Vegas to Monte Carlo and back">
+<figcaption>Las Vegas to Monte Carlo and back.</figcaption>
+</figure>
+
+<h4 id="sec-lv-to-mc">Las Vegas &rarr; Monte Carlo</h4>
+
+<div class="env claim" id="claim-lv-mc">
+<p>Let $A$ be a Las Vegas algorithm with expected running time $T$. Run $A$ and stop after $2T$ steps. If it did not finish, answer anything. Then the running time is bounded by $2T$ and the error probability is at most $1/2$.</p>
+</div>
+<div class="proof">
+<p>Let $R$ be the running time of $A$, so $R \ge 0$ and $\mathbb{E}[R] = T$. By Markov:</p>
+<p>$$\Pr[R \ge 2T] \le \frac{\mathbb{E}[R]}{2T} = \frac12.$$</p>
+<p>If $A$ finishes, its answer is correct. So the answer is wrong only if $R \ge 2T$, which has probability at most $1/2$.</p>
+</div>
+
+<h4 id="sec-mc-to-lv">Monte Carlo &rarr; Las Vegas</h4>
+
+<p>Idea: run the Monte Carlo algorithm again and again until it succeeds. This works only if we can <em>recognize</em> a correct answer.</p>
+
+<div class="env claim" id="claim-mc-lv">
+<p>Let $A$ be a Monte Carlo algorithm with running time at most $T$, whose answer is correct with probability at least $p > 0$ on every input. Assume there is a checker that, given an answer, tells in time at most $V$ whether it is correct (the checker is never wrong). Repeat: run $A$ with fresh random bits, check the answer, stop when the check passes. Then the algorithm is always correct, and its expected running time is at most $(T+V)/p$.</p>
+</div>
+<div class="proof">
+<ol class="steps">
+<li><p>The algorithm outputs only an answer that passed the check, so it is always correct.</p></li>
+<li><p>Let $N$ be the number of iterations. Iterations are independent and each passes with probability at least $p$, so</p>
+<p>$$\Pr[N > t] \le (1-p)^t.$$</p></li>
+<li><p>Summing the tail probabilities:</p>
+<p>$$\mathbb{E}[N] = \sum_{t \ge 0} \Pr[N > t] \le \sum_{t \ge 0} (1-p)^t = \frac{1}{p}.$$</p></li>
+<li><p>Every iteration costs at most $T + V$, so the total time is at most $(T+V)N$, and its expectation is at most $(T+V)/p$.</p></li>
+</ol>
+</div>
+
+<div class="env ex" id="ex-array-lv">
+<p>An array has $n$ cells, at least half of them hold $1$, the rest hold $0$. Goal: find the index of a cell holding $1$.</p>
+<ul>
+<li>$A$: look at one uniformly random cell and return its index. It is correct with probability $p \ge 1/2$.</li>
+<li>Checker: look at the cell and see if it holds $1$.</li>
+<li>Result: a Las Vegas algorithm that always returns a correct index, with at most $2$ iterations in expectation.</li>
+</ul>
+</div>
+
+<p><strong>When this fails.</strong></p>
+
+<ul>
+<li>No checker: we cannot recognize a wrong answer, so we do not know when to stop. This is the situation in two-sided error decision problems.</li>
+<li>One-sided error decision: only the certain answer (False in our convention) can be recognized. If the correct answer is True, every run says True, we never see a certain answer, and the loop never ends. So here we do not loop until success, but run a fixed number of times $t$ (<a class="ref" href="#sec-amp"></a>).</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="sec-amp">Amplification</h2>
+
+<h3 id="sec-amp-question">The question and the motivation</h3>
+
+<p>We have an algorithm that gives a correct answer with probability $p$, and fails with probability $1-p$. A failure probability of $1/2$ or $1/3$ is too large to use in practice.</p>
+
+<p><strong>Question.</strong> How many times $t$ do we need to repeat the algorithm so that the failure probability is below a given $c$?</p>
+
+<p><strong>Amplification</strong> means: run the algorithm $t$ times with independent random bits and combine the answers, to make the error as small as we want. The cost is a factor of $t$ in running time.</p>
+
+<p><strong>Motivation.</strong> A cheap algorithm with a constant error becomes a reliable one at a small price, if $t$ is small. So the question is how $t$ depends on $c$. The answer depends on how we can combine the runs.</p>
+
+<p><strong>Assumption for all of <a class="ref" href="#sec-amp"></a>.</strong> The runs use fresh random bits, so they are mutually independent.</p>
+
+<h3 id="sec-amp-cases">Which analysis to use: all cases</h3>
+
+<p>Decide in this order. Exactly one case applies.</p>
+
+<ol>
+<li>Is there an efficient checker for the output of a single run? If yes: Case 1. If not: go to step 2.</li>
+<li>(No checker.) Is the problem a decision problem, with answers True / False? If not: Case 4. If yes: go to step 3.</li>
+<li>(No checker, decision problem.) Is the error one-sided or two-sided? One-sided: Case 2. Two-sided: Case 3.</li>
+</ol>
+
+<figure class="fig" id="fig-amp-cases">
+<img src="../assets/figures/fig-amp-cases.png" alt="Choosing the amplification analysis">
+<figcaption>Choosing the amplification analysis.</figcaption>
+</figure>
+
+<p>$t$ is the number of independent runs. Failure probability of the combined algorithm is in the third column.</p>
+
+<table class="data">
+<thead>
+<tr><th>Case</th><th>Situation</th><th>Method</th><th>Failure after $t$ runs</th><th>Section</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>checker exists; each run correct w.p. $\ge p$</td><td>repeat until the checker accepts</td><td>$(1-p)^t$</td><td><a class="ref" href="#sec-amp-geo"></a></td></tr>
+<tr><td>2</td><td>no checker; decision; one-sided error. Correct answer False: a run says False w.p. $\ge p$ (wrong w.p. $\le 1-p$). Correct answer True: a run always says True</td><td>up to $t$ runs; first False $\to$ answer False; else answer True</td><td>$(1-p)^t$</td><td><a class="ref" href="#sec-amp-geo"></a></td></tr>
+<tr><td>3</td><td>no checker; decision; two-sided error; each run correct w.p. $\frac12+\varepsilon$</td><td>majority of $t$ runs</td><td>$e^{-\varepsilon^2 t/2}$ (Chernoff); $\frac{1}{4\varepsilon^2 t}$ (Chebyshev)</td><td><a class="ref" href="#sec-amp-vote"></a></td></tr>
+<tr><td>4a</td><td>no checker; not decision; unique correct output, returned w.p. $&gt;\frac12$</td><td>plurality of $t$ outputs</td><td>same as Case 3</td><td><a class="ref" href="#sec-amp-vote"></a></td></tr>
+<tr><td>4b</td><td>no checker; not decision; numeric output within $\varepsilon$ w.p. $&gt;\frac12$</td><td>median of $t$ outputs</td><td>same as Case 3</td><td><a class="ref" href="#sec-amp-vote"></a></td></tr>
+<tr><td>4c</td><td>no checker; not decision; none of the above (e.g. several correct outputs)</td><td>no general method</td><td>&mdash;</td><td><a class="ref" href="#sec-amp-vote"></a></td></tr>
+</tbody>
+</table>
+
+<p><strong>Runs needed for failure $\le c$.</strong> Cases 1, 2: $t \ge \ln(1/c)/p$. Case 3 and 4a, 4b: $t \ge 2\ln(1/c)/\varepsilon^2$ (Chernoff) or $t \ge 1/(4\varepsilon^2 c)$ (Chebyshev).</p>
+
+<p><strong>Why Case 2 has no checker but still works.</strong> If the correct answer is True, every run says True. So a run that says False comes from an input whose correct answer is False: a False answer is always correct. A True answer may be wrong.</p>
+
+<h3 id="sec-amp-geo">Cases 1 and 2: geometric random variable</h3>
+
+<p><strong>Setting (Case 1).</strong> Each run either succeeds or fails, and we can tell which. Each run succeeds with probability at least $p$, independently of the other runs.</p>
+
+<div class="env ex" id="ex-array-geo">
+<p>An array has $n$ cells, at least half of them hold $1$, the rest hold $0$. Goal: find a cell holding $1$. One run: look at one uniformly random cell. It succeeds if the cell holds $1$ (and we see that it does), so $p = 1/2$. We repeat runs until the first success, at most $t$ times.</p>
+</div>
+
+<p>Let $N$ be the number of the first successful run.</p>
+
+<p><strong>Case 2: decision algorithm with one-sided error.</strong> Here the guarantee of one-sided error plays the role of the checker for the answer False.</p>
+
+<ul>
+<li>If the correct answer is False: each run says False (correct) with probability at least $p$, and says True (wrong) with probability at most $1-p$. A False answer is always correct. So "the run says False" is a success, and we recognize it. We run up to $t$ times and answer False at the first False. If all $t$ runs said True, we answer True, and we are wrong with probability at most $(1-p)^t$.</li>
+<li>If the correct answer is True: every run says True, so we answer True, and we are always correct.</li>
+</ul>
+
+<p>So on every input the error is at most $(1-p)^t$.</p>
+
+<p>Why a fixed $t$ and not "repeat until success": if the correct answer is True, no run ever says False, so the loop would never stop.</p>
+
+<p><strong>Geometric r.v.</strong> If each run succeeds with probability exactly $p$, independently, then $N \sim \mathrm{Geometric}(p)$:</p>
+
+<p>$$\Pr[N = k] = (1-p)^{k-1} p, \qquad \Pr[N > t] = (1-p)^t.$$</p>
+
+<p>(The event $N > t$ means that the first $t$ runs all failed, and by independence this has probability $(1-p)^t$.)</p>
+
+<p><strong>Failure probability after $t$ runs.</strong></p>
+
+<p>$$\Pr[\text{all } t \text{ runs fail}] = (1-p)^t.$$</p>
+
+<p>If $p$ is only a lower bound on the success probability, this is an upper bound.</p>
+
+<p><strong>How many runs for failure $\le c$.</strong></p>
+
+<ol class="steps">
+<li><p>We need $(1-p)^t \le c$.</p></li>
+<li><p>Take logarithms:</p>
+<p>$$t \ge \frac{\ln(1/c)}{\ln\!\big(1/(1-p)\big)}.$$</p></li>
+<li><p>Since $\ln\big(1/(1-p)\big) \ge p$ (this is $1 - p \le e^{-p}$), it is enough to take</p>
+<p>$$t \ge \frac{\ln(1/c)}{p}.$$</p></li>
+<li><p>For $p = 1/2$: $(1/2)^t \le c$ gives $t = \lceil \log_2 (1/c) \rceil$. For example, $c = 10^{-6}$ needs $t = 20$.</p></li>
+</ol>
+
+<p><strong>Expected number of runs.</strong></p>
+
+<p>$$\mathbb{E}[N] = \sum_{k \ge 1} \Pr[N \ge k] = \sum_{k \ge 1} (1-p)^{k-1} = \frac{1}{p}.$$</p>
+
+<p>This is the expected number of runs of the Las Vegas version of <a class="ref" href="#sec-lv-mc"></a>: repeat until the first success.</p>
+
+<p><strong>Result.</strong> $t = O(\log(1/c))$, with the exact bound $(1-p)^t$. No Chebyshev or Chernoff is needed, and they would only give a worse bound here.</p>
+
+<h3 id="sec-amp-vote">Cases 3 and 4: majority vote</h3>
+
+<p><strong>Setting (Case 3).</strong> A decision problem with two-sided error. On every input, each run is correct with probability $p = \frac12 + \varepsilon$, where $\varepsilon > 0$. (For error $1/3$: $p = 2/3$, $\varepsilon = 1/6$.) We cannot tell which runs are correct, so we output the majority answer of $t$ runs.</p>
+
+<p>Why $\varepsilon > 0$ is needed: if $p = 1/2$, each run is a coin flip and no number of runs helps.</p>
+
+<p><strong>Reduction to a sum.</strong> Let $X_i = 1$ if run $i$ is correct, else $0$. Let $X = \sum_{i=1}^t X_i$.</p>
+
+<p>$$\mathbb{E}[X] = pt, \qquad \operatorname{Var}(X) = t\,p(1-p).$$</p>
+
+<p>The majority is wrong only if at most half of the runs are correct:</p>
+
+<p>$$\Pr[\text{majority wrong}] \le \Pr\big[X \le t/2\big].$$</p>
+
+<p>(With ties counted as wrong.)</p>
+
+<p><strong>Option A: Chebyshev (weak law of large numbers).</strong> Needs only pairwise independence.</p>
+
+<ol class="steps">
+<li><p><em>Rewrite the bad event as a deviation from the mean.</em> Chebyshev bounds the probability that $X$ is far from its mean $\mathbb{E}[X] = pt$. So we first write the event $X \le t/2$ in this form.</p>
+
+<p>(1a) Since $p = \frac12 + \varepsilon$, the mean is</p>
+<p>$$pt = \frac{t}{2} + \varepsilon t.$$</p>
+<p>So $t/2$ is exactly $\varepsilon t$ below the mean: $t/2 = pt - \varepsilon t$.</p>
+
+<p>(1b) Subtract $pt$ from both sides of $X \le t/2$:</p>
+<p>$$X \le \frac{t}{2} \iff X - pt \le \frac{t}{2} - pt = -\varepsilon t \iff pt - X \ge \varepsilon t.$$</p>
+<p>In words: $X$ is below its mean by at least $\varepsilon t$.</p>
+
+<p>(1c) If $pt - X \ge \varepsilon t$ then $|X - pt| \ge \varepsilon t$, because the absolute value is at least the number itself. So the event $\{X \le t/2\}$ is contained in the event $\{|X - pt| \ge \varepsilon t\}$. A smaller event has a smaller probability, so</p>
+<p>$$\Pr[X \le t/2] \le \Pr\big[\,|X - pt| \ge \varepsilon t\,\big].$$</p>
+<p>(Chebyshev covers deviations in both directions. We only need one direction, so this bound is slightly loose.)</p></li>
+
+<li><p><em>Apply Chebyshev</em> with $a = \varepsilon t$ and $\operatorname{Var}(X) = t\,p(1-p)$ (from the Consequence in <a class="ref" href="#sec-var"></a>):</p>
+<p>$$\Pr\big[\,|X - pt| \ge \varepsilon t\,\big] \le \frac{\operatorname{Var}(X)}{(\varepsilon t)^2} = \frac{t\,p(1-p)}{\varepsilon^2 t^2} = \frac{p(1-p)}{\varepsilon^2 t}.$$</p>
+<p>Then use $p(1-p) \le 1/4$ (it is $\frac14 - (p-\frac12)^2 \le \frac14$):</p>
+<p>$$\frac{p(1-p)}{\varepsilon^2 t} \le \frac{1}{4\varepsilon^2 t}.$$</p></li>
+
+<li><p>We need $\frac{1}{4\varepsilon^2 t} \le c$, so</p>
+<p>$$t \ge \frac{1}{4\varepsilon^2 c}.$$</p></li>
+</ol>
+
+<p>The same computation in the language of the weak law: the average $X/t$ is within $\varepsilon$ of $p$ except with probability $\frac{p(1-p)}{\varepsilon^2 t}$.</p>
+
+<p><strong>Result.</strong> $t = O\!\big(\frac{1}{\varepsilon^2 c}\big)$. It is polynomial in $1/c$.</p>
+
+<p><strong>Option B: Chernoff.</strong> Needs mutual independence (which we have).</p>
+
+<ol class="steps">
+<li><p>Here $\mu = \mathbb{E}[X] = pt$. We want the lower tail $X \le t/2 = (1-\delta)\mu$, so</p>
+<p>$$\delta = 1 - \frac{1}{2p} = \frac{2p - 1}{2p} = \frac{\varepsilon}{p}, \qquad 0 &lt; \delta &lt; 1.$$</p></li>
+<li><p>Chernoff, lower tail:</p>
+<p>$$\begin{aligned}\Pr[X \le t/2] &amp;\le e^{-\delta^2 \mu / 2} = \exp\!\Big(-\frac{\varepsilon^2}{p^2} \cdot \frac{pt}{2}\Big) \\ &amp;= \exp\!\Big(-\frac{\varepsilon^2 t}{2p}\Big) \le e^{-\varepsilon^2 t / 2},\end{aligned}$$</p>
+<p>using $p \le 1$.</p></li>
+<li><p>We need $e^{-\varepsilon^2 t/2} \le c$, so</p>
+<p>$$t \ge \frac{2\ln(1/c)}{\varepsilon^2}.$$</p></li>
+</ol>
+
+<p><strong>Result.</strong> $t = O\!\big(\frac{\ln(1/c)}{\varepsilon^2}\big)$. It is logarithmic in $1/c$.</p>
+
+<p><strong>Numbers: error $1/3$ ($\varepsilon = 1/6$), target $c = 10^{-6}$.</strong></p>
+
+<table class="data">
+<thead><tr><th>Method</th><th>Formula</th><th>$t$</th></tr></thead>
+<tbody>
+<tr><td>Chebyshev</td><td>$t \ge 9/c$</td><td>$9{,}000{,}000$</td></tr>
+<tr><td>Chernoff</td><td>$t \ge 72\ln(1/c)$</td><td>$995$</td></tr>
+</tbody>
+</table>
+
+<p>Chernoff is better by orders of magnitude when $c$ is small.</p>
+
+<figure class="fig" id="fig-amp-curves">
+<img src="../assets/figures/fig-amp-curves.png" alt="Failure probability against the number of runs">
+<figcaption>Failure probability against the number of runs t, for per-run success probability 2/3 (Chebyshev and Chernoff) and 1/2 (geometric).</figcaption>
+</figure>
+
+<p><strong>Case 4: not a decision problem.</strong></p>
+
+<p>Idea: the analysis above used only one fact. Call a run <em>good</em> (the meaning depends on the sub-case). We need:</p>
+
+<p>$$\text{(*)} \qquad \text{more than } t/2 \text{ good runs} \ \Longrightarrow\ \text{the combined output is good.}$$</p>
+
+<p>Given (*), with $X$ the number of good runs,</p>
+
+<p>$$\Pr[\text{combined output bad}] \le \Pr[X \le t/2],$$</p>
+
+<p>and if each run is good with probability $p = \frac12 + \varepsilon$, the Chernoff and Chebyshev bounds of Case 3 apply unchanged.</p>
+
+<p><strong>4a: plurality vote.</strong> Good run: it returns the unique correct output $v$. Method: output the value that appears in more than $t/2$ runs.</p>
+
+<p>Why (*) holds: if more than $t/2$ runs return $v$, no other value can appear more than $t/2$ times, so the vote returns $v$. It does not matter what the wrong outputs are, even if they are all different.</p>
+
+<p><strong>4b: median.</strong> Good run: its output is within $\varepsilon$ of the true value $v$. Method: output the median of the $t$ outputs.</p>
+
+<p>Why (*) holds: suppose the median is not within $\varepsilon$ of $v$. Then it is above $v + \varepsilon$ or below $v - \varepsilon$. Say above (the other side is the same). At least half of the $t$ outputs are $\ge$ the median, so at least $t/2$ outputs are above $v + \varepsilon$, and so at least $t/2$ runs are bad. So if more than $t/2$ runs are good, the median is good.</p>
+
+<p><strong>4c: no general method.</strong> Example: several different outputs are correct. Then correct runs return different values, no value appears in more than $t/2$ runs, and (*) fails. The same happens if no output has probability above $1/2$.</p>
+
+<h3 id="sec-amp-summary">Summary: when to use each</h3>
+
+<table class="data">
+<thead><tr><th></th><th>Geometric</th><th>Chebyshev + WLLN</th><th>Chernoff</th></tr></thead>
+<tbody>
+<tr><td>Cases (<a class="ref" href="#sec-amp-cases"></a>)</td><td>1, 2</td><td>3, 4a, 4b</td><td>3, 4a, 4b</td></tr>
+<tr><td>Combine runs by</td><td>first certain answer</td><td>majority</td><td>majority</td></tr>
+<tr><td>Independence needed</td><td>mutual</td><td>pairwise is enough</td><td>mutual</td></tr>
+<tr><td>Runs for failure $c$</td><td>$\log_{1/(1-p)} (1/c)$</td><td>$O\big(\frac{1}{\varepsilon^2 c}\big)$</td><td>$O\big(\frac{\ln(1/c)}{\varepsilon^2}\big)$</td></tr>
+<tr><td>Dependence on $c$</td><td>logarithmic</td><td>polynomial in $1/c$</td><td>logarithmic</td></tr>
+</tbody>
+</table>
+
+<p><strong>Rules of thumb.</strong></p>
+
+<ul>
+<li>Case 1 (checker) or Case 2 (decision problem, one-sided error): use the geometric analysis. It is exact and the best.</li>
+<li>Case 3 or Case 4a/4b (we must vote): use Chernoff. It is exponentially better than Chebyshev.</li>
+<li>Use Chebyshev only when the runs are known to be pairwise independent but not mutually independent. For independent repetitions this does not happen, so it is mostly a weaker, easier bound.</li>
+</ul>
+
+<p><strong>Why amplification is cheap.</strong> In all cases, $t$ grows only logarithmically in $1/c$ (geometric, Chernoff). So going from error $10^{-3}$ to error $10^{-30}$ multiplies the number of runs by about $10$, not by $10^{27}$.</p>
+
+</article>
+</div>
+
+<footer class="site-footer">
+  This webpage is constructed for myself during and for learning new topics. It may contain errors. Please send any error to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.
+</footer>
+
+<script src="../js/site.js"></script>
+</body>
+</html>

@@ -8,14 +8,14 @@
   // Geometry: NP ellipse and NP-hard ellipse overlap; the overlap is NP-complete.
   // P sits inside NP and does not touch NP-hard (this assumes P != NP).
   var ZONES = {
-    'P':                { x: 170, y: 122 },
+    'P':                { x: 175, y: 114 },
     'NP-intermediate':  { x: 170, y: 268 },
     'NP-complete':      { x: 475, y: 110 },
     'NP-hard':          { x: 755, y: 110 }
   };
   var ROW_HEIGHT = 21;
   var MAX_SINGLE_COLUMN = 4;  // more problems than this in one zone: use two columns
-  var COLUMN_OFFSET = 62;     // horizontal distance of each column from the zone's center
+  var COLUMN_OFFSET = 60;     // horizontal distance of each column from the zone's center
 
   // Tabs. Items without a `view` belong to the first tab ('classic').
   var DEFAULT_VIEW = 'classic';
@@ -170,12 +170,12 @@
     // Drawn back to front; translucent fills make the overlap (NP-complete) visible.
     svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-np',  cx: 330, cy: 180, rx: 300, ry: 150 }));
     svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-nph', cx: 600, cy: 180, rx: 280, ry: 150 }));
-    svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-p',   cx: 170, cy: 160, rx: 125, ry: 85 }));
+    svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-p',   cx: 175, cy: 160, rx: 135, ry: 85 }));
 
     addClassLabel(svg, 'NP', 330, 20);
     addClassLabel(svg, 'NP-hard', 755, 38);
     addClassLabel(svg, 'NP-complete', 475, 75);
-    addClassLabel(svg, 'P', 170, 98);
+    addClassLabel(svg, 'P', 175, 98);
 
     // A zone with many problems is laid out in two columns so the names stay inside the ellipse.
     var drawn = inView(C.problems, 'classic').filter(function (p) { return ZONES[p.complexityClass]; });

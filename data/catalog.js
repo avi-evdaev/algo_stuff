@@ -13,8 +13,8 @@ window.CATALOG = {
   ],
   // An algorithm's `course` field is one of these ids (default 1).
   courses: [
-    { id: 1, name: 'Algorithms 1', color: '#d93025' },   // red
-    { id: 2, name: 'Algorithms 2', color: '#1a73e8' }    // blue
+    { id: 1, name: 'Algorithms 1', color: '#fc6255' },   // red
+    { id: 2, name: 'Algorithms 2', color: '#58c4dd' }    // blue
   ],
   files: [],      // set by manifest.js: data files to load, in order
   classes: [],    // { id, name, definition }   complexity-class definitions (P, NP, NP-hard, NP-complete)

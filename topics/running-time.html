@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Running-time definitions &middot; Algo Stuff</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body class="doc-page" data-root="../" data-page="background">
+
+<div class="doc-layout">
+<nav id="toc"></nav>
+<article class="doc">
+
+<h1>Running-time definitions</h1>
+<p class="lead">What polynomial running time means for numeric inputs (weakly, strongly, pseudo-polynomial), and the asymptotic notation used in the tables.</p>
+
+<h2 id="input-size">Input size</h2>
+
+<div class="env def" id="def-input-size" data-title="Input size">
+<p>The input size $L$ is the number of bits needed to write the input. A number $x$ written in binary takes about $\log_2 x$ bits, so a graph with $n$ vertices, $m$ edges and integer weights of absolute value at most $C$ has size about $m \log C$ plus the cost of writing the graph itself.</p>
+</div>
+
+<h2 id="weakly">Weakly polynomial</h2>
+
+<div class="env def" id="def-weakly" data-title="Weakly polynomial">
+<p>The running time is bounded by a polynomial in the input size $L$ in bits. The number of arithmetic operations may depend on the magnitude of the numbers, but only through their number of bits, i.e., through $\log C$.</p>
+</div>
+
+<div class="env ex" id="ex-weakly">
+<p>$O(nm\log(nM))$ for minimum mean cycle by binary search.</p>
+</div>
+
+<h2 id="strongly">Strongly polynomial</h2>
+
+<div class="env def" id="def-strongly" data-title="Strongly polynomial">
+<p>Two conditions: (1) the number of elementary operations (addition, subtraction, multiplication, division, comparison) is bounded by a polynomial in the <em>number</em> of input numbers (for a graph: in $n$ and $m$), independent of how large the numbers are; and (2) the space is polynomial in $L$ (the numbers that appear during the run do not grow beyond a polynomial number of bits).</p>
+</div>
+
+<div class="env ex" id="ex-strongly">
+<p>Edmonds-Karp $O(nm^2)$, Dijkstra, Kruskal, Karp's minimum mean cycle $O(nm)$, minimum-mean cycle canceling $O(m^2 n \log n)$ iterations.</p>
+</div>
+
+<h2 id="pseudo">Pseudo-polynomial</h2>
+
+<div class="env def" id="def-pseudo" data-title="Pseudo-polynomial">
+<p>The running time is bounded by a polynomial in the <em>numeric values</em> of the input numbers (as if they were written in unary), but not in their bit length: it can be exponential in $L$.</p>
+</div>
+
+<div class="env ex" id="ex-pseudo">
+<p>Ford-Fulkerson $O(m\,|f^*|)$ with integer capacities, Knapsack $O(nW)$, generic cycle canceling.</p>
+</div>
+
+<h2 id="relate">How they relate</h2>
+
+<p>Strongly polynomial implies weakly polynomial (polynomial time in the usual sense). A pseudo-polynomial algorithm is polynomial time only when the numbers in the input are bounded by a polynomial in the input size.</p>
+
+<figure class="fig" id="fig-running-time">
+<img src="../assets/figures/fig-running-time.png" alt="Strongly polynomial, weakly polynomial and pseudo-polynomial running times">
+<figcaption>Strongly polynomial, weakly polynomial and pseudo-polynomial running times.</figcaption>
+</figure>
+
+<h2 id="asymptotic">Asymptotic notation</h2>
+
+<p>Let $f, g : \mathbb{N} \to \mathbb{R}^{+}$ be strictly positive functions, and $n_0 \in \mathbb{N}$.</p>
+
+<table class="data">
+<thead><tr><th>Notation</th><th>Intuition</th><th>Definition</th><th>Equivalent definition</th></tr></thead>
+<tbody>
+<tr><td>$f(n) = O(g(n))$</td><td>$\le$</td><td>there exist $c &gt; 0$ and $n_0$ such that $f(n) \le c \cdot g(n)$ for all $n \ge n_0$</td><td></td></tr>
+<tr><td>$f(n) = \Omega(g(n))$</td><td>$\ge$</td><td>there exist $c &gt; 0$ and $n_0$ such that $f(n) \ge c \cdot g(n)$ for all $n \ge n_0$</td><td></td></tr>
+<tr><td>$f(n) = \Theta(g(n))$</td><td>$\approx$</td><td>$f(n) = \Omega(g(n))$ and $f(n) = O(g(n))$</td><td></td></tr>
+<tr><td>$f(n) = o(g(n))$</td><td>$&lt;$</td><td>for every $c &gt; 0$ there is $n_0$ such that $f(n) \le c \cdot g(n)$ for all $n \ge n_0$</td><td>$\displaystyle\lim_{n \to \infty} \frac{f(n)}{g(n)} = 0$</td></tr>
+<tr><td>$f(n) = \omega(g(n))$</td><td>$&gt;$</td><td>for every $c &gt; 0$ there is $n_0$ such that $f(n) \ge c \cdot g(n)$ for all $n \ge n_0$</td><td>$\displaystyle\lim_{n \to \infty} \frac{g(n)}{f(n)} = 0$</td></tr>
+</tbody>
+</table>
+
+<div class="env def" id="def-poly" data-title="Polynomial">
+<p>$\mathrm{poly}(t) = a_0 + a_1 t + a_2 t^2 + \dots + a_k t^k = O(t^k)$.</p>
+</div>
+
+<div class="env def" id="def-polylog" data-title="Polylogarithmic">
+<p>$f(n) = \mathrm{polylog}(n)$ means there is $k$ such that $f(n) = O(\log^k n)$.</p>
+</div>
+
+<div class="env def" id="def-softo" data-title="Soft-O">
+<p>$f(n) = \tilde{O}(g(n))$ means there is $k$ such that $f(n) = O\bigl(g(n) \cdot \log^k n\bigr)$. The same for $\tilde{o}$: $f(n) = \tilde{o}(g(n))$ means there is $k$ such that $f(n) = o\bigl(g(n) \cdot \log^k n\bigr)$.</p>
+</div>
+
+<div class="env def" id="def-softomega" data-title="Soft-Omega">
+<p>$f(n) = \tilde{\Omega}(g(n))$ means there is $k$ such that $f(n) = \Omega\!\left(\dfrac{g(n)}{\log^k n}\right)$. The same for $\tilde{\omega}$: $f(n) = \tilde{\omega}(g(n))$ means there is $k$ such that $f(n) = \omega\!\left(\dfrac{g(n)}{\log^k n}\right)$.</p>
+</div>
+
+<div class="env def" id="def-softtheta" data-title="Soft-Theta">
+<p>$f(n) = \tilde{\Theta}(g(n))$ means $f(n) = \tilde{O}(g(n))$ and $f(n) = \tilde{\Omega}(g(n))$.</p>
+</div>
+
+</article>
+</div>
+
+<footer class="site-footer">
+  This webpage is constructed for myself during and for learning new topics. It may contain errors. Please send any error to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.
+</footer>
+
+<script src="../js/site.js"></script>
+</body>
+</html>
