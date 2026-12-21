@@ -422,6 +422,28 @@
 
 <p><strong>Result.</strong> $t = O(\log(1/c))$, with the exact bound $(1-p)^t$. No Chebyshev or Chernoff is needed, and they would only give a worse bound here.</p>
 
+<div class="env ex" id="ex-case1" data-title="Case 1: find a cell holding 1">
+<p>An array has $n$ cells, at least half of them hold $1$. Goal: output the index of a cell holding $1$. The output is an index, not True / False, but we can check it: look at the cell.</p>
+<ul>
+<li>One run: look at a uniformly random cell. Success probability $p = 1/2$.</li>
+<li>Target: failure at most $c = 10^{-6}$.</li>
+<li>Number of runs: $t = \lceil \log_2 10^6 \rceil = 20$, since $(1/2)^{20} &lt; 10^{-6}$.</li>
+<li>Expected number of runs until the first success: $1/p = 2$.</li>
+</ul>
+</div>
+
+<div class="env ex" id="ex-case2" data-title="Case 2: is the array all zeros?">
+<p>An array has $n$ cells. Promise: either all cells hold $0$, or at least half of them hold $1$. Question: are all cells $0$? (True = all zeros.)</p>
+<ul>
+<li>One run: look at a uniformly random cell, answer False if it holds $1$, otherwise True.</li>
+<li>If the correct answer is True (all zeros): every run says True.</li>
+<li>If the correct answer is False (at least half ones): a run says False with probability at least $p = 1/2$, and says True (wrong) with probability at most $1/2$.</li>
+<li>A run that says False has seen a $1$, so a False answer is always correct. A True answer may be wrong.</li>
+<li>Method: look at up to $t = 20$ cells. At the first $1$, answer False. If all $20$ cells hold $0$, answer True.</li>
+<li>Failure: only if the correct answer is False and all $20$ runs say True: probability at most $(1/2)^{20} &lt; 10^{-6}$.</li>
+</ul>
+</div>
+
 <h3 id="sec-amp-vote">Cases 3 and 4: majority vote</h3>
 
 <p><strong>Setting (Case 3).</strong> A decision problem with two-sided error. On every input, each run is correct with probability $p = \frac12 + \varepsilon$, where $\varepsilon > 0$. (For error $1/3$: $p = 2/3$, $\varepsilon = 1/6$.) We cannot tell which runs are correct, so we output the majority answer of $t$ runs.</p>
@@ -494,6 +516,20 @@
 
 <p>Chernoff is better by orders of magnitude when $c$ is small.</p>
 
+<div class="env ex" id="ex-case3" data-title="Case 3: are most cells 1?">
+<p>An array has $n$ cells. Promise: the fraction of cells holding $1$ is either at least $2/3$ (correct answer True) or at most $1/3$ (correct answer False). Question: are most cells $1$?</p>
+<ul>
+<li>One run: look at a uniformly random cell, answer True iff it holds $1$.</li>
+<li>In both situations the run is correct with probability at least $p = 2/3$, so $\varepsilon = 1/6$.</li>
+<li>No checker: one cell tells nothing about whether the run's answer was correct.</li>
+<li>Method: look at $t$ random cells, answer the majority.</li>
+<li>Target: failure at most $c = 0.01$.</li>
+<li>Chernoff: $t \ge 72\ln(100) = 331.6$, so $t = 332$.</li>
+<li>Chebyshev: $t \ge 9/c = 900$.</li>
+</ul>
+<p>These are sufficient numbers of runs, not the smallest ones.</p>
+</div>
+
 <figure class="fig" id="fig-amp-curves">
 <img src="../assets/figures/fig-amp-curves.png" alt="Failure probability against the number of runs">
 <figcaption>Failure probability against the number of runs t, for per-run success probability 2/3 (Chebyshev and Chernoff) and 1/2 (geometric).</figcaption>
@@ -515,11 +551,45 @@
 
 <p>Why (*) holds: if more than $t/2$ runs return $v$, no other value can appear more than $t/2$ times, so the vote returns $v$. It does not matter what the wrong outputs are, even if they are all different.</p>
 
+<div class="env ex" id="ex-case4a" data-title="4a: plurality">
+<p>Algorithm $A$ returns a set of vertices of a graph. Exactly one set $S^*$ is correct. Each run returns $S^*$ with probability $2/3$, and otherwise returns some other set, which may be different every time. There is no checker.</p>
+<p>How the bounds are applied, step by step:</p>
+<ol class="steps">
+<li><p>Run $A$ five times. Suppose the outputs are $S^*, S^*, T_1, S^*, T_2$, where $T_1 \ne T_2$ are wrong sets.</p></li>
+<li><p>Plurality: $S^*$ appears $3$ times, and $3 &gt; 5/2$, so the vote returns $S^*$.</p></li>
+<li><p>For the analysis, define $X_i = 1$ if run $i$ returned $S^*$, and $X_i = 0$ otherwise. Here $X = 1+1+0+1+0 = 3$.</p></li>
+<li><p>The $X_i$ are independent Bernoulli($2/3$), so $p = 2/3$ and $\varepsilon = 1/6$, exactly as in Case 3.</p></li>
+<li><p>The vote is correct whenever $X &gt; t/2$, so the failure probability is at most $\Pr[X \le t/2]$, and Chernoff and Chebyshev bound it as in Case 3.</p></li>
+<li><p>Target $c = 10^{-3}$: Chernoff $t \ge 72\ln(1000) = 497.4$, so $t = 498$. Chebyshev $t \ge 9/c = 9000$.</p></li>
+</ol>
+<p>The algorithm never computes the $X_i$ and never needs to know $S^*$. The $X_i$ exist only in the analysis. The wrong sets $T_1, T_2$ play no role: we only count how often $S^*$ appears.</p>
+</div>
+
 <p><strong>4b: median.</strong> Good run: its output is within $\varepsilon$ of the true value $v$. Method: output the median of the $t$ outputs.</p>
 
 <p>Why (*) holds: suppose the median is not within $\varepsilon$ of $v$. Then it is above $v + \varepsilon$ or below $v - \varepsilon$. Say above (the other side is the same). At least half of the $t$ outputs are $\ge$ the median, so at least $t/2$ outputs are above $v + \varepsilon$, and so at least $t/2$ runs are bad. So if more than $t/2$ runs are good, the median is good.</p>
 
+<div class="env ex" id="ex-case4b" data-title="4b: median">
+<p>An array has $n$ cells, a fraction $f$ of them hold $1$, and $f$ is unknown. Goal: output a number within $0.1$ of $f$.</p>
+<ol class="steps">
+<li><p>One run: look at $m = 75$ uniformly random cells and output the fraction of $1$s among them, called $\hat f$.</p></li>
+<li><p>One run is good if $|\hat f - f| \le 0.1$.</p></li>
+<li><p>Chebyshev inside one run: $\operatorname{Var}(\hat f) = f(1-f)/m \le 1/(4m) = 1/300$, so</p>
+<p>$$\Pr[\,|\hat f - f| &gt; 0.1\,] \le \frac{1/300}{0.1^2} = \frac13.$$</p>
+<p>So a run is good with probability at least $p = 2/3$, and $\varepsilon = 1/6$ as in Case 3.</p></li>
+<li><p>Run it $t = 5$ times. Suppose $f = 0.45$ and the outputs are $0.41,\ 0.52,\ 0.38,\ 0.47,\ 0.90$. The good interval is $[0.35, 0.55]$, so four runs are good and $0.90$ is bad.</p></li>
+<li><p>Median: sorted outputs $0.38,\ 0.41,\ 0.47,\ 0.52,\ 0.90$, so the median is $0.47$, which is within $0.1$ of $f$. More than $t/2$ runs were good, as (*) requires.</p></li>
+<li><p>Why not the average: one bad run can move the average as far as it likes. The median cannot be moved by fewer than half of the runs.</p></li>
+<li><p>Target $c = 10^{-3}$: Chernoff on the number of good runs gives $t \ge 72\ln(1000)$, so $t = 498$ runs.</p></li>
+</ol>
+<p>This task is only a toy to show the mechanics: here a single larger sample would also work.</p>
+</div>
+
 <p><strong>4c: no general method.</strong> Example: several different outputs are correct. Then correct runs return different values, no value appears in more than $t/2$ runs, and (*) fails. The same happens if no output has probability above $1/2$.</p>
+
+<div class="env ex" id="ex-case4c" data-title="4c: several correct outputs">
+<p>Algorithm $A$ returns an independent set of a graph, and any maximum independent set is a correct output. A run is correct with probability $2/3$, and we assume there is no efficient checker. If the graph has many maximum independent sets, correct runs return different ones, so no set appears in more than $t/2$ runs, even if every run is correct. The plurality vote then has no reason to return a correct set, and the analysis with $X_i = 1$ &ldquo;run $i$ returned the correct set&rdquo; does not apply, because (*) does not hold.</p>
+</div>
 
 <h3 id="sec-amp-summary">Summary: when to use each</h3>
 
