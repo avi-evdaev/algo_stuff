@@ -23,12 +23,17 @@ window.CATALOG = {
     { id: 1, name: 'Algorithms 1', color: '#c0341d' },   // red
     { id: 2, name: 'Algorithms 2', color: '#1558a8' }    // blue
   ],
+  // Where an algorithm was taught: its optional `source` field is one of these ids. No field = no dot.
+  sources: [
+    { id: 'lecture',  name: 'Lecture',  color: '#7d3cb5' },   // purple
+    { id: 'tutorial', name: 'Tutorial', color: '#e8730c' }    // orange
+  ],
   files: [],      // set by manifest.js: data files to load, in order
   classes: [],    // { id, name, definition }   complexity-class definitions (P, NP, NP-hard, NP-complete)
   rows: [],       // { id, view, label, name?, definition?, alwaysShow?, includes? }   order here = row order in the table
   problems: [],   // { id, view, name, definition }   order here = column order in the table
   // pseudocode: a list of TeX lines, or a list of parts { title, about, lines } when one algorithm uses others.
-  algorithms: []  // { id, view, problem, row, name, constraints, complexity, summary, pseudocode, notes }
+  algorithms: []  // { id, view, problem, row, source?, name, constraints, complexity, summary, pseudocode, notes }
 };
 
 // Loads data files one after the other: this keeps the order of the files (= row / column order) deterministic.

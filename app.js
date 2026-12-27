@@ -49,6 +49,10 @@
         errors.push('Algorithm "' + a.id + '": unknown course "' + a.course + '"');
         ok = false;
       }
+      if (a.source && !byId(C.sources, a.source)) {
+        errors.push('Algorithm "' + a.id + '": unknown source "' + a.source + '"');
+        ok = false;
+      }
       // A cell exists only inside one tab: problem, row and algorithm must agree on it.
       if (ok && (viewOf(problemIds[a.problem]) !== viewOf(rowIds[a.row]) || viewOf(a) !== viewOf(rowIds[a.row]))) {
         errors.push('Algorithm "' + a.id + '": its view, its problem\'s view and its row\'s view must be the same');
@@ -311,6 +315,8 @@
   }
 
   function courseOf(a) { return byId(C.courses, a.course || 1); } // no `course` field: course 1
+  // What the colored dot of an algorithm stands for: its course, or where it was taught. Undefined = no dot.
+  function tagOf(a) { return byId(C.views, viewOf(a)).showCourse ? courseOf(a) : byId(C.sources, a.source); }
   function courseDot(course) {
     var dot = el('span', 'course-dot');
     dot.style.background = course.color;
@@ -334,12 +340,8 @@
     var row = byId(C.rows, a.row);
     if (row.definition) fact('Model', openButton('linkbtn', row, row.label));
     if (a.constraints && a.constraints.length) fact('Conditions', el('span', null, a.constraints.join(' \u00b7 ')));
-    if (byId(C.views, viewOf(a)).showCourse) {
-      var course = el('span', 'legend-item');
-      course.appendChild(courseDot(courseOf(a)));
-      course.appendChild(document.createTextNode(courseOf(a).name));
-      fact('Course', course);
-    }
+    var tag = tagOf(a);
+    if (tag) fact(a.source ? 'Source' : 'Course', legendItem(tag));
     body.appendChild(facts);
 
     if (a.summary) appendRemarks(body, a.summary);
@@ -512,7 +514,7 @@
     var view = byId(C.views, viewOf(a));
     var chip = button('chip', undefined, function (b) { toggleItem(a.id, b); });
     chip.setAttribute('data-item', a.id);
-    if (view.showCourse) chip.appendChild(courseDot(courseOf(a)));
+    if (tagOf(a)) chip.appendChild(courseDot(tagOf(a)));
     var cx = el('span', 'cx');
     // Columns layout: the short row label. Models layout: the row is a model, so the algorithm's own bound.
     cx.innerHTML = view.layout === 'columns' ? byId(C.rows, a.row).label : a.complexity;
@@ -638,21 +640,27 @@
     legend.appendChild(el('span', null, view.hint));
     var side = el('span', 'legend-side');
     legend.appendChild(side);
-    if (view.showCourse) side.appendChild(courseLegend());
+    // Only the sources that are used in this tab: a dot that appears nowhere needs no explanation.
+    var tags = view.showCourse ? C.courses : C.sources.filter(function (s) {
+      return all.some(function (a) { return a.source === s.id; });
+    });
+    if (tags.length) side.appendChild(dotLegend(tags));
     var choose = button('detail-close', 'Choose what to show (' + all.filter(isShown).length + ' of ' + all.length + ')', openChooser);
     choose.id = 'choose';
     side.appendChild(choose);
   }
 
-  function courseLegend() {
-    var courses = el('span', 'legend-courses');
-    C.courses.forEach(function (course) {
-      var item = el('span', 'legend-item');
-      item.appendChild(courseDot(course));
-      item.appendChild(document.createTextNode(course.name));
-      courses.appendChild(item);
-    });
-    return courses;
+  function legendItem(tag) {
+    var item = el('span', 'legend-item');
+    item.appendChild(courseDot(tag));
+    item.appendChild(document.createTextNode(tag.name));
+    return item;
+  }
+
+  function dotLegend(tags) {
+    var box = el('span', 'legend-courses');
+    tags.forEach(function (tag) { box.appendChild(legendItem(tag)); });
+    return box;
   }
 
   function renderCurrentView() {
