@@ -75,3 +75,30 @@ CATALOG.algorithms.push({
   ],
   notes: String.raw`<b>At most Δ + 1 colors.</b> A node has at most $\Delta$ neighbors, so one of the colors $1, \dots, \Delta + 1$ is always free. <b>Claim.</b> For a bit string $s$, let $U_s$ be the set of nodes whose ID ends with $s$. After iteration $x$, the coloring is legal inside $U_s$, for every $s$ of length $\log N - x$. <b>Base.</b> For $x = 0$, $s$ is a complete ID, so $U_s$ has at most one node, and there is nothing to check. <b>Step.</b> Let $s$ have length $\log N - x$. Bit $x$ is the bit just before $s$, so $U_s = U_{0s} \cup U_{1s}$. By the induction hypothesis, both sets are legally colored before iteration $x$. Let $\{u, v\}$ be an edge inside $U_s$. <b>Both in $U_{0s}$.</b> They do not change, so the edge stays legal. <b>One in each.</b> Only the node in $U_{1s}$ changes, and it picks a color different from its neighbor's. <b>Both in $U_{1s}$.</b> Their old colors are different, so they change in different rounds. The one that changes second picks a color different from the new color of the first. <b>End.</b> After $x = \log N$ iterations, $s$ is the empty string and $U_s = V$, so the whole graph is legally colored. <b>Running time.</b> There are $\log N$ iterations of $\Delta + 1$ rounds each: $$\log N \cdot (\Delta + 1) = O(\Delta \log N) \text{ rounds}.$$ <b>N and n.</b> $N$ is the number of possible IDs. If $N = n$, or if $N$ is polynomial in $n$, then $\log N = O(\log n)$, and this is $O(\Delta \log n)$ rounds.`
 });
+
+// Linial. Source: lecture notes 6 and slides 37-54. A CONGEST algorithm: the only message is an ID, O(log n) bits.
+// "First in a fixed order" and "min" are there so that all nodes get the same sets, and the output is deterministic.
+CATALOG.algorithms.push({
+  id: 'd-color-linial-congest',
+  view: 'distributed',
+  problem: 'd-coloring',
+  row: 'd-congest',
+  name: 'Linial: 1-round O(Δ² log n)-coloring',
+  constraints: ['deterministic'],
+  complexity: String.raw`$1$ round`,
+  summary: String.raw`<b>Input.</b> Only the IDs: every node has a unique ID from $\{1, \dots, n\}$, and knows $n$ and $\Delta \ge 2$. No coloring is given. <b>Output.</b> A legal coloring of $G$ with $c = O(\Delta^2 \log n)$ colors: the node with ID $i$ outputs $x_i \in \{1, \dots, c\}$. <b>Idea.</b> Every ID $i$ has a set of colors $A_i$, and all nodes know all the sets. After one round a node knows the IDs of its neighbors, so it knows their sets, and picks a color of its own set that is in none of them.`,
+  pseudocode: [
+    String.raw`\textbf{Input: } \text{a unique ID } i \in \{1, \dots, n\}`,
+    String.raw`\textbf{Output: } \text{a legal } c\text{-coloring}, \quad c = O(\Delta^2 \log n)`,
+    '',
+    String.raw`\textbf{Part 1: preprocessing} \quad \triangleright\ \text{every node alone, } 0 \text{ rounds}`,
+    String.raw`    c \gets \text{the smallest } c \text{ that has a } (\Delta + 1)\text{-cover-free family of } n \text{ sets}`,
+    String.raw`    A_1, \dots, A_n \gets \text{the first such family, in a fixed order} \quad \triangleright\ \text{the same in all nodes}`,
+    '',
+    String.raw`\textbf{Part 2: distributed} \quad \triangleright\ 1 \text{ round}`,
+    String.raw`    \text{send the ID } i \text{ to all neighbors}`,
+    String.raw`    x_i \gets \min \big( A_i \setminus \bigcup_{j \in N(i)} A_j \big) \quad \triangleright\ N(i) = \text{the IDs received}`,
+    String.raw`    \textbf{return } x_i`
+  ],
+  notes: String.raw`<b>World.</b> The set of all colors, $U = \{1, \dots, c\}$. <b>Family.</b> A collection of $n$ subsets of the world, one for each ID: $$F = \{A_1, \dots, A_n\}, \qquad A_i \subseteq U.$$ <b>d-cover-free family.</b> A family in which no set is covered by $d - 1$ others: for every $d$ different indices $i_0, \dots, i_{d-1}$, $$A_{i_0} \not\subseteq A_{i_1} \cup \dots \cup A_{i_{d-1}}.$$ Here $d = \Delta + 1$: one set for the node, and $\Delta$ sets for its neighbors. <b>Theorem 1.</b> If there is a $(\Delta + 1)$-cover-free family of $n$ subsets of $\{1, \dots, c\}$, then there is a $1$-round algorithm that finds a legal $c$-coloring of every graph with $n$ nodes, IDs $1, \dots, n$ and maximum degree $\Delta$. <b>Proof of Theorem 1.</b> The algorithm is Part 2. Node $i$ has at most $\Delta$ neighbors, so their sets do not cover $A_i$, and there is a color $x_i$ to pick. Let $\{i, j\}$ be an edge. Then $x_j \in A_j$, but $x_i \notin A_j$, so $x_i \ne x_j$. <b>Theorem 2.</b> For every $\Delta \ge 2$ and $n \ge \Delta + 1$, there is a $(\Delta + 1)$-cover-free family of $n$ subsets of $\{1, \dots, c\}$, with $c = O(\Delta^2 \log n)$. <b>Proof of Theorem 2.</b> Build the sets at random: every color $x$ enters every set $A_i$ with probability $1/\Delta$, independently. We show that the family is cover-free with probability larger than $0$, so such a family exists. Fix $\Delta + 1$ of the sets, and call them $B_0, \dots, B_\Delta$. Let $p$ be the probability that one color $x$ is in $B_0$ and in none of the other sets: $$p = \frac{1}{\Delta} \left(1 - \frac{1}{\Delta}\right)^{\Delta} \ge \frac{1}{4\Delta}.$$ The set $B_0$ is covered only if this fails for all the $c$ colors, and the colors are independent: $$\Pr[B_0 \text{ is covered}] = (1 - p)^c \le e^{-pc}$$ $$\le e^{-c/(4\Delta)}.$$ There are $\binom{n}{\Delta + 1}$ ways to choose the sets, and $\Delta + 1$ ways to choose which one is $B_0$. By a union bound, $$\Pr[F \text{ is not cover-free}]$$ $$\le \binom{n}{\Delta + 1} (\Delta + 1)\, e^{-c/(4\Delta)}$$ $$\le e^{(\Delta + 1) \ln n + \ln(\Delta + 1) - c/(4\Delta)}.$$ This is smaller than $1$ when $$c > 4\Delta \big( (\Delta + 1) \ln n + \ln(\Delta + 1) \big),$$ so $c = O(\Delta^2 \log n)$ is enough. <b>Why Part 1 is deterministic.</b> The random sets are only used in the proof, to show that a good family exists. The algorithm itself goes over all families in a fixed order, so all nodes stop at the same one. This can take a long time, but it is local computation, which costs no rounds. <b>N and n.</b> If the IDs are from $\{1, \dots, N\}$, the same proof with $N$ sets gives $O(\Delta^2 \log N)$ colors.`
+});
