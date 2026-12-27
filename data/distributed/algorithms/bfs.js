@@ -1,31 +1,28 @@
 // Source: lecture slides "Intro+BFS" (synchronous BFS) and "AsynchBFS" (two asynchronous algorithms).
 
-// The same synchronous algorithm is a LOCAL and a CONGEST algorithm: the only message is the round number i <= n,
-// which fits in O(log n) bits.
-['local', 'congest'].forEach(function (model) {
-  CATALOG.algorithms.push({
-    id: 'd-bfs-sync-' + model,
-    view: 'distributed',
-    problem: 'd-bfs',
-    row: 'd-' + model,
-    name: 'Layer-by-layer BFS',
-    constraints: ['synchronous', 'optimal'],
-    complexity: String.raw`$\Theta(D)$ rounds`,
-    summary: String.raw`The root activates in round 1. A node that is activated in a round sends the round number to all its neighbors; a node that hears a message for the first time takes the sender as its parent and activates for the next round.`,
-    pseudocode: [
-      String.raw`\textbf{Variables of } v:\ \ \mathit{state} \in \{\text{activated}, \text{deactivated}\}\ \ (\text{initially deactivated, except } v = r)`,
-      String.raw`\mathit{parent} \gets v;\ \ \mathit{dist} \gets \infty\ \ (\text{initially } 0 \text{ for } v = r)`,
-      String.raw`\textbf{for } i = 1, 2, \dots:`,
-      String.raw`    \textbf{if } \mathit{state} = \text{activated}:`,
-      String.raw`        \text{send } i \text{ to all neighbors}`,
-      String.raw`        \mathit{state} \gets \text{deactivated}`,
-      String.raw`    \textbf{else if } \text{a message is received for the first time (from } w \text{)}:`,
-      String.raw`        \mathit{parent} \gets w`,
-      String.raw`        \mathit{dist} \gets i`,
-      String.raw`        \mathit{state} \gets \text{activated}`
-    ],
-    notes: String.raw`Upper bound: a node at distance $i$ from $r$ finishes after $i$ rounds, so the number of rounds is the depth of the tree, $O(D)$. Lower bound $\Omega(D)$ (indistinguishability): by the Local Claim a node at distance $D$ from $r$ cannot, in fewer than $D$ rounds, tell $G$ from the graph $G'$ in which a new node $r'$ is attached to $r$ and is the root; its correct distance differs in the two graphs.`
-  });
+// A CONGEST algorithm: the only message is the round number i <= n, which fits in O(log n) bits.
+CATALOG.algorithms.push({
+  id: 'd-bfs-sync-congest',
+  view: 'distributed',
+  problem: 'd-bfs',
+  row: 'd-congest',
+  name: 'Layer-by-layer BFS',
+  constraints: ['synchronous', 'optimal'],
+  complexity: String.raw`$\Theta(D)$ rounds`,
+  summary: String.raw`The root activates in round 1. A node that is activated in a round sends the round number to all its neighbors; a node that hears a message for the first time takes the sender as its parent and activates for the next round.`,
+  pseudocode: [
+    String.raw`\textbf{Variables of } v:\ \ \mathit{state} \in \{\text{activated}, \text{deactivated}\}\ \ (\text{initially deactivated, except } v = r)`,
+    String.raw`\mathit{parent} \gets v;\ \ \mathit{dist} \gets \infty\ \ (\text{initially } 0 \text{ for } v = r)`,
+    String.raw`\textbf{for } i = 1, 2, \dots:`,
+    String.raw`    \textbf{if } \mathit{state} = \text{activated}:`,
+    String.raw`        \text{send } i \text{ to all neighbors}`,
+    String.raw`        \mathit{state} \gets \text{deactivated}`,
+    String.raw`    \textbf{else if } \text{a message is received for the first time (from } w \text{)}:`,
+    String.raw`        \mathit{parent} \gets w`,
+    String.raw`        \mathit{dist} \gets i`,
+    String.raw`        \mathit{state} \gets \text{activated}`
+  ],
+  notes: String.raw`Upper bound: a node at distance $i$ from $r$ finishes after $i$ rounds, so the number of rounds is the depth of the tree, $O(D)$. Lower bound $\Omega(D)$ (indistinguishability): by the Local Claim a node at distance $D$ from $r$ cannot, in fewer than $D$ rounds, tell $G$ from the graph $G'$ in which a new node $r'$ is attached to $r$ and is the root; its correct distance differs in the two graphs.`
 });
 
 CATALOG.algorithms.push({

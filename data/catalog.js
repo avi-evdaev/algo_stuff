@@ -12,7 +12,7 @@ window.CATALOG = {
       hint: 'Within each problem, algorithms are ordered by running time, best first. Click a problem or an algorithm for details.' },
     // Distributed: rows are models, so each cell shows the algorithm's own complexity.
     { id: 'distributed', name: 'Distributed model', rowsTitle: 'Model',      showDiagram: false, showCourse: false,
-      hint: 'Click a model, a problem or an algorithm for details. A gray cell has nothing to show.' },
+      hint: 'Every algorithm in CONGEST also works in LOCAL, in the same number of rounds. A lower bound does not carry over. A gray cell has nothing to show.' },
     // No entries yet: the tab says so.
     { id: 'stochastic', name: 'Stochastic model', rowsTitle: 'Model', showDiagram: false, showCourse: false, hint: '' },
     { id: 'stochastic-distributed', name: 'Stochastic distributed model', rowsTitle: 'Model', showDiagram: false, showCourse: false,
@@ -25,7 +25,7 @@ window.CATALOG = {
   ],
   files: [],      // set by manifest.js: data files to load, in order
   classes: [],    // { id, name, definition }   complexity-class definitions (P, NP, NP-hard, NP-complete)
-  rows: [],       // { id, view, label, name?, definition?, alwaysShow? }   order here = row order in the table
+  rows: [],       // { id, view, label, name?, definition?, alwaysShow?, includes? }   order here = row order in the table
   problems: [],   // { id, view, name, definition }   order here = column order in the table
   // pseudocode: a list of TeX lines, or a list of parts { title, about, lines } when one algorithm uses others.
   algorithms: []  // { id, view, problem, row, name, constraints, complexity, summary, pseudocode, notes }

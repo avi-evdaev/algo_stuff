@@ -299,11 +299,13 @@
     });
   }
 
+  function isLowerBound(constraint) { return constraint.indexOf('lower bound') === 0; }
+
   function conditionsLine(a) {
     var line = el('span', 'conditions');
     (a.constraints || []).forEach(function (c, i) {
       if (i) line.appendChild(document.createTextNode('\u00a0\u00b7 '));
-      line.appendChild(el('span', c.indexOf('lower bound') === 0 ? 'lb' : null, c));
+      line.appendChild(el('span', isLowerBound(c) ? 'lb' : null, c));
     });
     return line;
   }
@@ -553,6 +555,16 @@
     renderMath(box);
   }
 
+  // True if this model has no algorithm of its own for the problem, but the model it includes has one.
+  // A lower bound does not count: it holds only in the weaker model.
+  function comesFromIncluded(problem, row) {
+    if (!row.includes) return false;
+    var hasOwn = C.algorithms.some(function (a) { return a.problem === problem.id && a.row === row.id; });
+    return !hasOwn && algosIn(problem.id, row.includes).some(function (a) {
+      return !(a.constraints || []).some(isLowerBound);
+    });
+  }
+
   function renderTable() {
     var view = currentView();
     var isColumns = view.layout === 'columns';
@@ -605,6 +617,10 @@
         var algos = algosIn(p.id, row.id);
         var td = el('td', algos.length ? 'filled' : 'empty');
         algos.forEach(function (a) { td.appendChild(buildChip(a)); });
+        if (comesFromIncluded(p, row)) {
+          td.className = 'filled same-as';
+          td.textContent = 'same as ' + byId(C.rows, row.includes).label;
+        }
         tr.appendChild(td);
       });
       tbody.appendChild(tr);

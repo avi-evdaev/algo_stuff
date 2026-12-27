@@ -1,9 +1,11 @@
 // Distributed tab: rows are the computation MODELS (they are fixed, so alwaysShow keeps them even when a model has no entry).
 // Sources: lecture slides "Intro+BFS", "AsynchBFS", "MSTcont"; recitations 1-3 and 4.
 // Convention: n = |V|, m = |E|, D = diameter of the input graph, Delta = maximum degree.
+// includes: every algorithm of that model also works here, so it is listed only there, and a cell that has
+// nothing of its own refers to it.
 CATALOG.rows.push(
   {
-    id: 'd-local', view: 'distributed', alwaysShow: true,
+    id: 'd-local', view: 'distributed', alwaysShow: true, includes: 'd-congest',
     label: 'LOCAL', name: 'The LOCAL model',
     definition: String.raw`
 <p><b>Synchronous message passing</b> on the input graph $G = (V, E)$, $n = |V|$. The communication network is $G$ itself.</p>

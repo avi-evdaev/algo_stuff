@@ -85,6 +85,7 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 #table .corner { width: 8.5rem; padding: 0.65rem 0.9rem; color: var(--muted); font-weight: 400; }
 #table tbody th { background: var(--bg); }
 #table td.empty { background: var(--soft); }
+#table td.same-as { padding: 0.65rem 0.7rem; color: var(--muted); }
 #table .chip { padding: 0.65rem 0.7rem; }
 #table .chip + .chip { border-top: 1px solid var(--line); }
 #table th.problem button { padding-inline: 0.7rem; }
