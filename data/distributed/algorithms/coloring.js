@@ -182,3 +182,30 @@ CATALOG.algorithms.push({
   ],
   notes: String.raw`<b>Correctness.</b> Cole-Vishkin outputs a legal coloring with $6$ colors, which is exactly the input that color reduction needs. In a ring $\Delta = 2$, so color reduction outputs a legal coloring with $\Delta + 1 = 3$ colors. <b>The 4 rounds.</b> Color reduction takes $c - \Delta = 6 - 2 = 4$ rounds. In the first one every node sends its color to its neighbors. In the other three, the colors $6$, $5$ and $4$ are removed one after the other: a node with the removed color moves to a color from $\{1, 2, 3\}$ that its two neighbors do not use. <b>Running time.</b> Together $$\log^* N + 4 = O(\log^* n) \text{ rounds},$$ if $N$ is polynomial in $n$. <b>Lower bound.</b> Every deterministic algorithm that $3$-colors a ring needs $\Omega(\log^* n)$ rounds, even in LOCAL (Linial). So the bound is tight: $\Theta(\log^* n)$. <b>Why not color reduction alone.</b> Starting from the IDs as colors, it removes one color per round, so it needs $O(n)$ rounds. Cole-Vishkin first brings the number of colors down to a constant, and then the slow color reduction is cheap.`
 });
+
+// Source: recitation 5-6, section 2.2 ("Color Reduction 1"). A CONGEST algorithm: the only message is a color.
+// The last line renames the colors, so that the output is again a coloring with 1, ..., C/2 and the algorithm can be repeated.
+CATALOG.algorithms.push({
+  id: 'd-color-parallel-reduction-congest',
+  view: 'distributed',
+  problem: 'd-coloring',
+  row: 'd-congest',
+  source: 'tutorial',
+  name: 'Parallel color reduction (C/2)-coloring',
+  constraints: ['deterministic', 'input: a C-coloring'],
+  complexity: String.raw`$\Delta + 1$ rounds`,
+  summary: String.raw`<b>Input.</b> A legal coloring $\varphi$ of $G$ with $C \ge 2(\Delta + 1)$ colors. Every node $v$ knows its own color $\varphi(v) \in \{1, \dots, C\}$, and the numbers $C$ and $\Delta$. <b>Output.</b> A legal coloring of $G$ with $C/2$ colors: every node $v$ outputs a color from $\{1, \dots, C/2\}$. <b>Idea.</b> Split the colors into palettes of $2(\Delta + 1)$ colors, and run color reduction in all the palettes at the same time. Every round removes one color from every palette, until half of each palette is left.`,
+  pseudocode: [
+    String.raw`\textbf{Input: } \text{a legal } C\text{-coloring } \varphi, \quad C \ge 2(\Delta + 1)`,
+    String.raw`\textbf{Output: } \text{a legal } (C/2)\text{-coloring}`,
+    '',
+    String.raw`s \gets 2(\Delta + 1) \quad \triangleright\ \text{the size of a palette}`,
+    String.raw`i \gets \lceil \varphi(v) / s \rceil \quad \triangleright\ \text{the palette of } v: \ P_i = \{(i - 1) \cdot s + 1, \dots, i \cdot s\}`,
+    String.raw`\textbf{for } t = 0, 1, \dots, \Delta: \quad \triangleright\ \text{one round for each } t`,
+    String.raw`    \text{send } \varphi(v) \text{ to all neighbors}`,
+    String.raw`    \textbf{if } \varphi(v) = i \cdot s - t: \quad \triangleright\ \text{the largest color left in } P_i`,
+    String.raw`        \varphi(v) \gets \min\{x \in P_i : \varphi(u) \ne x \text{ for every neighbor } u\}`,
+    String.raw`\textbf{return } \varphi(v) - (i - 1)(\Delta + 1) \quad \triangleright\ \text{rename the colors to } 1, \dots, C/2`
+  ],
+  notes: String.raw`<b>There is always a free color.</b> A node has at most $\Delta$ neighbors, so one of the first $\Delta + 1$ colors of its palette is free. So a node that moves, moves to the lower half of its palette. <b>The coloring stays legal.</b> Look at two neighbors in the same round. If they are in different palettes, their colors are always different, because a node never leaves its palette. If they are in the same palette, they cannot both move: only nodes with the color $i \cdot s - t$ move, and two neighbors do not have the same color. So when $v$ picks a free color, no neighbor in its palette changes at the same time. <b>The number of colors.</b> There are $k = C / (2(\Delta + 1))$ palettes. In every palette, the $\Delta + 1$ largest colors are removed, and $\Delta + 1$ colors are left. Together $$k (\Delta + 1) = \frac{C}{2}.$$ <b>If C is not divisible by 2(Δ + 1).</b> The last palette is smaller, and the number of colors is at most $$(\Delta + 1) \left\lceil \frac{C}{2(\Delta + 1)} \right\rceil.$$ <b>Compared to color reduction.</b> Color reduction removes one color in every round. Here every round removes $k$ colors, one from each palette. <b>Repeating it.</b> Every repetition takes $\Delta + 1$ rounds and halves the number of colors. So we get from $C$ colors to $\Delta + 1$ colors in $$O\!\left(\Delta \log \frac{C}{\Delta}\right) \text{ rounds},$$ instead of $C - \Delta$.`
+});
