@@ -14,7 +14,6 @@
        <figure class="fig" id="f"><img ...><figcaption>text</figcaption></figure>   numbered "Figure 1:"
        <a class="ref" href="#x"></a>     text is filled in: "Theorem 1.3", "Section 2.1", "Figure 2"
      <nav class="toc" id="toc"></nav>    filled with links to every h2/h3
-     <div class="split"> A B </div>      A and B side by side on wide screens
 */
 (function () {
   'use strict';

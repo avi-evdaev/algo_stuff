@@ -6,7 +6,7 @@
 .page-title .lead { margin: 0; font-size: 1.0625rem; }
 
 /* tabs */
-#tabs { display: flex; gap: 2rem; margin: 0.5rem var(--gutter) 0; border-bottom: 1px solid var(--line); font-family: var(--font-ui); }
+#tabs { display: flex; flex-wrap: wrap; gap: 0 2rem; margin: 0.5rem var(--gutter) 0; border-bottom: 1px solid var(--line); font-family: var(--font-ui); }
 .tab { padding: 0.6rem 0; margin-bottom: -1px; font-size: 1.125rem; font-weight: 600; cursor: pointer;
        background: none; color: var(--muted); border: none; border-bottom: 3px solid transparent; }
 .tab:hover { color: var(--blue); }

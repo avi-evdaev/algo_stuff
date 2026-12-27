@@ -555,7 +555,9 @@
     var shown = all.filter(isShown);
     document.getElementById('table').hidden = isColumns || !shown.length;
     document.getElementById('columns').hidden = !isColumns || !shown.length;
-    document.getElementById('nothing').hidden = shown.length > 0;
+    var nothing = document.getElementById('nothing');
+    nothing.hidden = shown.length > 0;
+    nothing.textContent = all.length ? 'No algorithms are selected. Use \u201cChoose what to show\u201d above the table.' : 'Nothing here yet.';
     document.getElementById('table-wrap').classList.toggle('no-conditions', !display.conditions);
     if (isColumns) { renderColumns(view); return; }
 
@@ -610,11 +612,12 @@
   function renderLegend(view) {
     var legend = document.getElementById('legend');
     legend.innerHTML = '';
+    var all = inView(C.algorithms, view.id);
+    if (!all.length) return; // an empty tab: nothing to explain or to choose
     legend.appendChild(el('span', null, view.hint));
     var side = el('span', 'legend-side');
     legend.appendChild(side);
     if (view.showCourse) side.appendChild(courseLegend());
-    var all = inView(C.algorithms, view.id);
     var choose = button('detail-close', 'Choose what to show (' + all.filter(isShown).length + ' of ' + all.length + ')', openChooser);
     choose.id = 'choose';
     side.appendChild(choose);

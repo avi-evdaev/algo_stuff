@@ -57,5 +57,10 @@ CATALOG.files = [
   'data/distributed/algorithms/learn-graph.js',
   'data/distributed/algorithms/mst.js',
   'data/distributed/algorithms/diameter.js',
-  'data/distributed/algorithms/routing.js'
+  'data/distributed/algorithms/routing.js',
+
+  // Stochastic Distributed tab
+  'data/stochastic-distributed/rows.js',
+  'data/stochastic-distributed/problems.js',
+  'data/stochastic-distributed/vertex-cover.js'
 ];
