@@ -9,12 +9,12 @@
        h2 / h3 / h4            numbered 1, 1.1, 1.1.1 ; give each an id="..." to be linkable
        <div class="env thm|lem|def|claim|rule|ex|rem" id="x" data-title="Chernoff bound"> ... </div>
                                numbered "Theorem 1.3 (Chernoff bound)." ; counter restarts in every h2 section
+       <div class="note"><div class="note-head">Note.</div> ... </div>   red box, not numbered
        <div class="proof"> ... </div>    gets "Proof." and an end-of-proof mark
        <figure class="fig" id="f"><img ...><figcaption>text</figcaption></figure>   numbered "Figure 1:"
        <a class="ref" href="#x"></a>     text is filled in: "Theorem 1.3", "Section 2.1", "Figure 2"
      <nav class="toc" id="toc"></nav>    filled with links to every h2/h3
-     <div class="split"> A B </div>      A and B side by side on wide screens (an .env directly followed by its
-                                         .proof is wrapped automatically)
+     <div class="split"> A B </div>      A and B side by side on wide screens
 */
 (function () {
   'use strict';
@@ -153,16 +153,6 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
-
-  // a statement and its proof go side by side on wide screens (see .split in css/site.css)
-  Array.prototype.forEach.call(doc.querySelectorAll('.env + .proof'), function (proof) {
-    var env = proof.previousElementSibling;
-    var pair = el('div', 'split wide-right');
-    env.parentNode.insertBefore(pair, env);
-    env.classList.add('pin');
-    pair.appendChild(env);
-    pair.appendChild(proof);
-  });
 
   // a wide table scrolls inside its own box instead of widening the page
   Array.prototype.forEach.call(doc.querySelectorAll('table.data'), function (t) {

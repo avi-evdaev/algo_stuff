@@ -17,7 +17,7 @@
    the NP-hard box the last two, so their overlap is exactly the NP-complete column.
    Text is ordinary page text, so it stays readable when the diagram is narrow. */
 #diagram-wrap { padding: 1.1rem var(--gutter) 0; }
-#diagram { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2.2fr);
+#diagram { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 0.7fr) minmax(0, 2.5fr) minmax(0, 2.1fr);
            grid-template-rows: auto 1fr auto; font-family: var(--font-ui); }
 #diagram.has-intermediate { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2.2fr); }
 .zone { border: 2px solid; border-radius: 1.25rem; }
@@ -33,7 +33,7 @@
 button.zone-label { cursor: pointer; }
 button.zone-label:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .label-np { color: var(--blue); } .label-nph { color: var(--red); } .label-p { color: var(--green); } .label-npc { color: var(--purple); }
-.zone-problems { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); column-gap: 1rem; }
+.zone-problems { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); column-gap: 1rem; }
 .zone-text .zone-problems { grid-template-columns: minmax(0, 1fr); }
 .dprob { padding: 0.25rem 0; background: none; border: none; text-align: left; cursor: pointer; font-size: 1.0625rem; }
 .dprob:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 0.2em; }
@@ -52,9 +52,9 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 [hidden] { display: none !important; }
 
 /* ---------- classic tab: one box per problem ---------- */
-#columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem; }
+#columns { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 1.25rem; } /* --cols: see fitColumns in app.js */
 .column { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.column-head { border-bottom: 2px solid var(--ink); font-family: var(--font-ui); }
+.column-head { border-bottom: 3px solid var(--title-line); color: var(--title-text); font-family: var(--font-ui); }
 .column-head button, th.problem button, tbody th button {
   display: block; width: 100%; padding: 0.65rem 0.9rem; background: none; border: none; cursor: pointer; text-align: left; font-weight: 700; }
 .column-head button { font-size: 1.125rem; }
@@ -81,7 +81,7 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 #table th, #table td { padding: 0; vertical-align: top; text-align: left; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 #table tr > :last-child { border-right: none; }
 #table tbody tr:last-child > * { border-bottom: none; }
-#table thead th { position: sticky; top: var(--nav-h); z-index: 2; background: var(--bg); font-family: var(--font-ui); border-bottom: 2px solid var(--ink); }
+#table thead th { position: sticky; top: var(--nav-h); z-index: 2; background: var(--bg); font-family: var(--font-ui); border-bottom: 3px solid var(--title-line); color: var(--title-text); }
 #table .corner { width: 8.5rem; padding: 0.65rem 0.9rem; color: var(--muted); font-weight: 400; }
 #table tbody th { font-family: var(--font-ui); background: var(--bg); }
 #table td.empty { background: var(--soft); }
@@ -89,15 +89,22 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 #table .chip + .chip { border-top: 1px solid var(--line); }
 #table th.problem button { padding-inline: 0.7rem; }
 
-/* ---------- detail panel: slides over the right side, only while something is open ---------- */
+/* ---------- detail panel: on the right side, only while something is open ---------- */
 .panel { position: fixed; z-index: 40; top: var(--nav-h); right: 0; bottom: 0; width: min(46rem, 100vw); overflow-y: auto; overscroll-behavior: contain;
           background: var(--bg); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14); outline: none; }
-/* the chooser is narrow, and on a wide screen the page shrinks beside it instead of being covered */
-#chooser { width: min(24rem, 100vw); box-shadow: none; }
+#chooser { width: min(24rem, 100vw); }
 #chooser .detail-head h2 { font-size: 1.25rem; line-height: 1.6; }
 #chooser .detail-head, #chooser .detail-body { padding-inline: 1.25rem; }
 #chooser .detail-body { font-family: var(--font-ui); line-height: 1.35; }
-@media (min-width: 1000px) { body.choosing > :not(.site-nav):not(.panel) { margin-right: 24rem; } body.choosing > #tabs { margin-right: calc(24rem + var(--gutter)); } }
+/* Docked: with room for both, the page shrinks beside the open panel, which then covers nothing.
+   In a narrower window the panel lies over the page, because half of it would be too narrow to read. */
+@media (min-width: 1100px) {
+  body.detail-open { --dock: clamp(34rem, 40vw, 46rem); }
+  body.choosing { --dock: 24rem; }
+  :is(.detail-open, .choosing) > :not(.site-nav, .panel) { margin-right: var(--dock); }
+  :is(.detail-open, .choosing) > #tabs { margin-right: calc(var(--dock) + var(--gutter)); }
+  :is(.detail-open, .choosing) > .panel { width: var(--dock); box-shadow: none; }
+}
 .choice { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.3rem 0; cursor: pointer; }
 .choice:hover { color: var(--blue); }
 .choice input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0.08rem 0 0; accent-color: var(--blue); }
@@ -114,6 +121,7 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 .detail-close:hover { border-color: var(--ink); }
 .detail-body { padding: 1.1rem 1.75rem 2.5rem; }
 .detail-body h3 { margin: 1.6rem 0 0.5rem; font-size: 1.125rem; }
+.notes { color: var(--note-text); }
 .detail-body p { margin: 0 0 0.9rem; }
 .detail-body ul { margin: 0 0 1rem; padding-left: 1.4rem; }
 .detail-body li { margin-bottom: 0.5rem; }
@@ -125,7 +133,9 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 .algo-list .chip + .chip { border-top: 1px solid var(--line); }
 
 .pseudocode { position: relative; margin: 0 0 1.2rem; padding: 0.8rem 1rem; background: var(--soft); border-radius: var(--radius); overflow-x: auto; }
-.pline { line-height: 1.95; white-space: nowrap; }
+.pline { display: flex; flex-wrap: wrap; column-gap: 1.6em; line-height: 1.95; }
+.ppart { max-width: 100%; padding-left: 1.4em; text-indent: -1.4em; } /* a wrapped line continues with an indent */
+.ppart + .ppart { color: var(--muted); } /* the comment */
 .pline.blank { height: 0.8em; }
 .pline.perror { color: var(--red); font-family: var(--font-mono); }
 
@@ -134,15 +144,18 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 
 #errors { margin: 1rem var(--gutter) 0; padding: 0.7rem 1rem; background: #fdecea; color: var(--red); border-radius: var(--radius); font-family: var(--font-ui); }
 
-/* Ten columns do not fit below this width: the table scrolls sideways and the model names stay visible. */
-@media (max-width: 1250px) {
+/* When the page is too narrow for all the columns (small window, or an open panel beside it), the table
+   scrolls sideways and the model names stay visible. */
+main { container-type: inline-size; }
+@container (max-width: 1200px) {
   #table-wrap { position: relative; overflow-x: auto; }
   #table { min-width: calc(8.5rem + var(--problems) * 8.8rem); }
   #table thead th { position: static; }
   #table tbody th { position: sticky; left: 0; z-index: 1; }
 }
 /* Narrow: the same diagram turned by 90 degrees, NP on top and NP-hard below it. */
-@media (max-width: 800px) {
+#diagram-wrap { container-type: inline-size; }
+@container (max-width: 700px) {
   #diagram, #diagram.has-intermediate { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .zone-np  { grid-area: 1 / 1 / 5 / 2; margin: 0 1rem 0 0; }
   .zone-nph { grid-area: 4 / 1 / 6 / 2; margin: 0 0 0 1rem; }
@@ -152,5 +165,7 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
   .at-npc { grid-area: 4 / 1; padding: 0.6rem 2.25rem 0.8rem; }
   .at-nph { grid-area: 5 / 1; padding: 0.6rem 2.25rem 0.8rem; min-height: 3.5rem; }
   .zone-problems { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); column-gap: 0.75rem; }
+}
+@media (max-width: 800px) {
   .detail-head, .detail-body { padding-inline: 1rem; }
 }

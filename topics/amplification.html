@@ -73,7 +73,10 @@
 </ol>
 </div>
 
+<div class="note">
+<div class="note-head">Note.</div>
 <p>The converse is false: $\operatorname{Cov}(X,Y) = 0$ does not imply independence.</p>
+</div>
 
 <div class="env rule" id="rule-pairwise-sum" data-title="sum of pairwise independent variables">
 <p>If $X_1, \dots, X_n$ are pairwise independent, then</p>
@@ -85,7 +88,10 @@
 <p>Every pair $(i,j)$ with $i \ne j$ is independent, so by <a class="ref" href="#rule-indep"></a> each covariance is $0$.</p>
 </div>
 
-<p>Why this matters: <a class="ref" href="#rule-pairwise-sum"></a> needs only <em>pairwise</em> independence. Chebyshev itself needs no independence. Pairwise independence is only needed to compute $\operatorname{Var}(\sum_i X_i)$, which we do before applying Chebyshev to a sum.</p>
+<div class="note">
+<div class="note-head">Why this matters.</div>
+<p><a class="ref" href="#rule-pairwise-sum"></a> needs only <em>pairwise</em> independence. Chebyshev itself needs no independence. Pairwise independence is only needed to compute $\operatorname{Var}(\sum_i X_i)$, which we do before applying Chebyshev to a sum.</p>
+</div>
 
 <div class="env rule" id="rule-bernoulli" data-title="Bernoulli">
 <p>If $X \in \{0,1\}$ with $\Pr[X=1] = p$, then $\mathbb{E}[X] = p$ and $\operatorname{Var}(X) = p(1-p)$.</p>
@@ -147,11 +153,13 @@
 </ol>
 </div>
 
-<p>Notes:</p>
+<div class="note">
+<div class="note-head">Notes.</div>
 <ul>
 <li>Needs only $X \ge 0$ and the expectation. No independence.</li>
 <li>It is weak: it gives $1/a$-type decay only.</li>
 </ul>
+</div>
 
 <!-- ---------------------------------------------------------------------- -->
 <h3 id="sec-chebyshev">Chebyshev's inequality</h3>
@@ -168,11 +176,13 @@
 </ol>
 </div>
 
-<p>Notes:</p>
+<div class="note">
+<div class="note-head">Notes.</div>
 <ul>
 <li>It is Markov applied to the squared deviation.</li>
 <li>With $X = X_1 + \dots + X_t$ pairwise independent, $\operatorname{Var}(X) = \sum \operatorname{Var}(X_i)$ grows only linearly in $t$, while the deviation $a$ can be linear in $t$. This is what gives the decay in $t$.</li>
 </ul>
+</div>
 
 <!-- ---------------------------------------------------------------------- -->
 <h3 id="sec-wlln">Weak law of large numbers</h3>
@@ -191,22 +201,20 @@
 </ol>
 </div>
 
-<p>Meaning: the average of many repetitions gets close to the mean. The rate we get here is only $1/n$. Chernoff gives a much faster rate, but needs mutual independence.</p>
+<div class="note">
+<div class="note-head">Meaning.</div>
+<p>The average of many repetitions gets close to the mean. The rate we get here is only $1/n$. Chernoff gives a much faster rate, but needs mutual independence.</p>
+</div>
 
 <!-- ---------------------------------------------------------------------- -->
 <h3 id="sec-chernoff">Chernoff bound</h3>
 
 <p><strong>Setting.</strong> $X_1, \dots, X_n$ are <em>mutually independent</em>, $X_i \in \{0,1\}$, $\Pr[X_i = 1] = p_i$. Let $X = \sum_i X_i$ and $\mu = \mathbb{E}[X] = \sum_i p_i$.</p>
 
-<div class="split wide-right">
-<div class="pin">
 <div class="env thm" id="thm-chernoff" data-title="Chernoff">
 <p>Upper tail: $$\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2 \mu / (2+\delta)}, \qquad \delta \ge 0,$$</p>
 <p>Lower tail: $$\Pr[X \le (1-\delta)\mu] \le e^{-\delta^2 \mu / 2}, \qquad 0 &lt; \delta &lt; 1,$$</p>
 <p>Two-sided: $$\Pr[\,|X-\mu| \ge \delta\mu\,] \le 2e^{-\delta^2 \mu / 3}, \qquad 0 &lt; \delta &lt; 1.$$</p>
-</div>
-
-<p>The bound is exponentially small in $\mu$, and so exponentially small in $n$ when $\mu$ grows with $n$.</p>
 </div>
 <div class="proof" data-of="the upper tail">
 <ol class="steps">
@@ -233,7 +241,8 @@
 <p>Hence $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/(2+\delta)}$.</p></li>
 </ol>
 </div>
-</div>
+
+<p>The bound is exponentially small in $\mu$, and so exponentially small in $n$ when $\mu$ grows with $n$.</p>
 
 <p><strong>Lower tail and two-sided bound.</strong> They are proved with the same idea: exponentiate, factor using mutual independence, bound each factor with $1+y \le e^y$, and choose $s$ to minimize the exponent. For the lower tail the exponent is $-sX$ with $s = -\ln(1-\delta)$. The two-sided bound follows from the union bound on the two tails.</p>
 
@@ -274,7 +283,10 @@
 <li><strong>Two-sided error.</strong> On every input, whatever the correct answer is, it is wrong with probability at most $1/3$. Neither answer is certain.</li>
 </ul>
 
-<p>(The constants $1/2$ and $1/3$ are the ones used in the tutorial. Any constant works, as long as it keeps the algorithm better than a coin flip. See <a class="ref" href="#sec-amp"></a>.)</p>
+<div class="note">
+<div class="note-head">Note.</div>
+<p>The constants $1/2$ and $1/3$ are the ones used in the tutorial. Any constant works, as long as it keeps the algorithm better than a coin flip. See <a class="ref" href="#sec-amp"></a>.</p>
+</div>
 
 <h3 id="sec-lv-mc">Las Vegas versus Monte Carlo</h3>
 
@@ -310,7 +322,7 @@
 <p>$$\Pr[N > t] \le (1-p)^t.$$</p></li>
 <li><p>Summing the tail probabilities:</p>
 <p>$$\mathbb{E}[N] = \sum_{t \ge 0} \Pr[N > t] \le \sum_{t \ge 0} (1-p)^t = \frac{1}{p}.$$</p></li>
-<li><p>Every iteration costs at most $T + V$, so the total time is at most $(T+V)N$, and its expectation is at most $(T+V)/p$.</p></li>
+<li><p>Every iteration costs at most $T + V$, so the total time is at most $(T+V)N$, and its expectation is at most ${(T+V)/p}$.</p></li>
 </ol>
 </div>
 
@@ -347,8 +359,6 @@
 
 <h3 id="sec-amp-cases">Which analysis to use: all cases</h3>
 
-<div class="split wide-right">
-<div>
 <p>Decide in this order. Exactly one case applies.</p>
 
 <ol>
@@ -356,12 +366,11 @@
 <li>(No checker.) Is the problem a decision problem, with answers True / False? If not: Case 4. If yes: go to step 3.</li>
 <li>(No checker, decision problem.) Is the error one-sided or two-sided? One-sided: Case 2. Two-sided: Case 3.</li>
 </ol>
-</div>
+
 <figure class="fig" id="fig-amp-cases">
 <img width="1920" height="1080" src="../assets/figures/fig-amp-cases.png" alt="Choosing the amplification analysis">
 <figcaption>Choosing the amplification analysis.</figcaption>
 </figure>
-</div>
 
 <p>$t$ is the number of independent runs. Failure probability of the combined algorithm is in the fourth column.</p>
 
@@ -474,8 +483,6 @@
 
 <p>(With ties counted as wrong.)</p>
 
-<div class="split">
-<div>
 <p><strong>Option A: Chebyshev (weak law of large numbers).</strong> Needs only pairwise independence.</p>
 
 <ol class="steps">
@@ -505,8 +512,7 @@
 <p>The same computation in the language of the weak law: the average $X/t$ is within $\varepsilon$ of $p$ except with probability $\frac{p(1-p)}{\varepsilon^2 t}$.</p>
 
 <p><strong>Result.</strong> $t = O\!\big(\frac{1}{\varepsilon^2 c}\big)$. It is polynomial in $1/c$.</p>
-</div>
-<div>
+
 <p><strong>Option B: Chernoff.</strong> Needs mutual independence (which we have).</p>
 
 <ol class="steps">
@@ -520,8 +526,6 @@
 </ol>
 
 <p><strong>Result.</strong> $t = O\!\big(\frac{\ln(1/c)}{\varepsilon^2}\big)$. It is logarithmic in $1/c$.</p>
-</div>
-</div>
 
 <div class="split">
 <div>
@@ -569,12 +573,10 @@
 
 <p>and if each run is good with probability $p = \frac12 + \varepsilon$, the Chernoff and Chebyshev bounds of Case 3 apply unchanged.</p>
 
-<div class="split wide-right">
-<div class="pin">
 <p><strong>4a: plurality vote.</strong> Good run: it returns the unique correct output $v$. Method: output the value that appears in more than $t/2$ runs.</p>
 
 <p>Why (*) holds: if more than $t/2$ runs return $v$, no other value can appear more than $t/2$ times, so the vote returns $v$. It does not matter what the wrong outputs are, even if they are all different.</p>
-</div>
+
 <div class="env ex" id="ex-case4a" data-title="4a: plurality">
 <p>Algorithm $A$ returns a set of vertices of a graph. Exactly one set $S^*$ is correct. Each run returns $S^*$ with probability $2/3$, and otherwise returns some other set, which may be different every time. There is no checker.</p>
 <p>How the bounds are applied, step by step:</p>
@@ -588,14 +590,11 @@
 </ol>
 <p>The algorithm never computes the $X_i$ and never needs to know $S^*$. The $X_i$ exist only in the analysis. The wrong sets $T_1, T_2$ play no role: we only count how often $S^*$ appears.</p>
 </div>
-</div>
 
-<div class="split wide-right">
-<div class="pin">
 <p><strong>4b: median.</strong> Good run: its output is within $\varepsilon$ of the true value $v$. Method: output the median of the $t$ outputs.</p>
 
 <p>Why (*) holds: suppose the median is not within $\varepsilon$ of $v$. Then it is above $v + \varepsilon$ or below $v - \varepsilon$. Say above (the other side is the same). At least half of the $t$ outputs are $\ge$ the median, so at least $t/2$ outputs are above $v + \varepsilon$, and so at least $t/2$ runs are bad. So if more than $t/2$ runs are good, the median is good.</p>
-</div>
+
 <div class="env ex" id="ex-case4b" data-title="4b: median">
 <p>An array has $n$ cells, a fraction $f$ of them hold $1$, and $f$ is unknown. Goal: output a number within $0.1$ of $f$.</p>
 <ol class="steps">
@@ -611,15 +610,11 @@
 </ol>
 <p>This task is only a toy to show the mechanics: here a single larger sample would also work.</p>
 </div>
-</div>
 
-<div class="split wide-right">
-<div class="pin">
 <p><strong>4c: no general method.</strong> Example: several different outputs are correct. Then correct runs return different values, no value appears in more than $t/2$ runs, and (*) fails. The same happens if no output has probability above $1/2$.</p>
-</div>
+
 <div class="env ex" id="ex-case4c" data-title="4c: several correct outputs">
 <p>Algorithm $A$ returns an independent set of a graph, and any maximum independent set is a correct output. A run is correct with probability $2/3$, and we assume there is no efficient checker. If the graph has many maximum independent sets, correct runs return different ones, so no set appears in more than $t/2$ runs, even if every run is correct. The plurality vote then has no reason to return a correct set, and the analysis with $X_i = 1$ &ldquo;run $i$ returned the correct set&rdquo; does not apply, because (*) does not hold.</p>
-</div>
 </div>
 
 <h3 id="sec-amp-summary">Summary: when to use each</h3>

@@ -93,9 +93,26 @@
     return C.algorithms.filter(function (a) { return a.problem === problemId && a.row === rowId && isShown(a); });
   }
 
+  // Splits a pseudocode line before its "\triangleright" comment, so that a comment which does not fit
+  // can move to the next line. Each part must be valid TeX alone: no split inside braces.
+  function codeAndComment(text) {
+    var at = text.indexOf('\\triangleright');
+    var code = text.slice(0, at).replace(/(\\quad|\\ |\s)+$/, '');
+    var balanced = code.split('{').length === code.split('}').length;
+    return at > 0 && code && balanced ? [code, text.slice(at)] : [text];
+  }
+
+  // KaTeX never breaks a line inside \text{...}. Cutting it into one \text per word, with \allowbreak
+  // between them, lets a long line wrap like normal text.
+  function breakable(tex) {
+    return tex.replace(/\\text\{([^{}$]*)\}/g, function (whole, words) {
+      return words.replace(/\S*\s+|\S+/g, function (word) { return '\\text{' + word + '}\\allowbreak '; });
+    });
+  }
+
   // Each pseudocode line is a TeX math-mode string typeset by KaTeX on its own.
   // Indentation = leading spaces in the data file (4 spaces per level); an empty string is a blank line.
-  // Separate lines (not one big formula) so the algorithm keeps its line structure and never wraps.
+  // Separate lines (not one big formula) so the algorithm keeps its line structure; a line that is too long wraps with an extra indent.
   var SPACES_PER_LEVEL = 4;
   function renderPseudocode(lines) {
     var box = el('div', 'pseudocode');
@@ -107,7 +124,11 @@
         row.style.paddingLeft = (level * 1.6) + 'em';
         if (window.katex) {
           try {
-            window.katex.render(text, row, { displayMode: false, throwOnError: true });
+            codeAndComment(text).forEach(function (tex) {
+              var part = el('span', 'ppart');
+              window.katex.render(breakable(tex), part, { displayMode: false, throwOnError: true });
+              row.appendChild(part);
+            });
           } catch (err) {
             // Show the broken line as plain text and report it, instead of hiding the algorithm.
             row.textContent = text;
@@ -125,7 +146,7 @@
   }
 
   // Shrinks each pseudocode box's font until its widest line fits the panel width.
-  // KaTeX cannot wrap inside \text{...}, so scaling is the reliable way to show whole lines.
+  // Long lines wrap (see breakable), so this is only needed for a formula that cannot be broken.
   var MIN_PSEUDOCODE_SCALE = 0.75; // below this the text is hard to read; the box scrolls sideways instead
   function fitPseudocode(root) {
     root.querySelectorAll('.pseudocode').forEach(function (box) {
@@ -251,6 +272,7 @@
     sync.forEach(function (f) { f(); });
     panel.hidden = false;
     document.body.classList.add('choosing'); // the page makes room, so the table stays visible while choosing
+    fitColumns();
     panel.focus({ preventScroll: true });
   }
 
@@ -259,6 +281,7 @@
     if (panel.hidden) return;
     panel.hidden = true;
     document.body.classList.remove('choosing');
+    fitColumns();
     var source = document.getElementById('choose');
     if (source) source.focus({ preventScroll: true });
   }
@@ -323,7 +346,7 @@
       body.appendChild(renderPseudocode(a.pseudocode));
     }
     if (a.notes) {
-      body.appendChild(el('h3', null, 'Notes'));
+      body.appendChild(el('h3', 'notes', 'Notes'));
       appendRemarks(body, a.notes);
     }
     return body;
@@ -333,6 +356,8 @@
   function definitionBody(item) {
     var body = el('div');
     body.innerHTML = item.definition; // author-controlled content
+    // The data files write the label as bold text; notes are red everywhere on the site.
+    body.querySelectorAll('b').forEach(function (b) { if (/^Notes?\.$/.test(b.textContent)) b.className = 'notes'; });
     var algos = sortedAlgos(item.id);
     if (algos.length) {
       body.appendChild(el('h3', null, 'Algorithms'));
@@ -361,6 +386,16 @@
     });
   }
 
+  // Opening or closing the panel changes the page width, so the table rearranges. This keeps `element`
+  // (the thing the user clicked) at the same height on the screen, so they do not lose their place.
+  function keepInPlace(element, change) {
+    if (!element) { change(); return; }
+    var before = element.getBoundingClientRect().top;
+    change();
+    window.scrollBy({ top: element.getBoundingClientRect().top - before, behavior: 'instant' });
+    element.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
+  }
+
   function openItem(id) {
     var item = findItem(id);
     if (!item) return;
@@ -370,12 +405,14 @@
     panel.innerHTML = '';
     var head = el('div', 'detail-head');
     head.appendChild(el('h2', null, item.name));
-    head.appendChild(button('detail-close', 'Close', closeDetail));
+    head.appendChild(button('detail-close', 'Close', function () { keepInPlace(opener, closeDetail); }));
     panel.appendChild(head);
     var body = byId(C.algorithms, id) ? algorithmBody(item) : definitionBody(item);
     body.className = 'detail-body';
     panel.appendChild(body);
     panel.hidden = false;
+    document.body.classList.add('detail-open'); // the page makes room beside the panel
+    fitColumns();
     panel.scrollTop = 0;
     renderMath(body);
     fitPseudocode(body); // after renderMath, and while visible: it measures the final text
@@ -388,6 +425,8 @@
     if (!openItemId) return;
     openItemId = null;
     document.getElementById('detail').hidden = true;
+    document.body.classList.remove('detail-open');
+    fitColumns();
     markSelected();
     rememberInUrl();
     if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
@@ -396,21 +435,13 @@
 
   // Clicking the item that is already open closes it.
   function toggleItem(id, source) {
-    if (openItemId === id) { closeDetail(); return; }
+    if (openItemId === id) { keepInPlace(source, closeDetail); return; }
     // A link inside the panel disappears with the panel's content, so it cannot get the focus back.
     if (!document.getElementById('detail').contains(source)) opener = source;
-    openItem(id);
+    keepInPlace(opener, function () { openItem(id); });
   }
 
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDetail(); closeChooser(); } });
-  // A click on an empty part of the page closes the panel. composedPath() is the path at click time:
-  // a button inside the panel may already be gone from the document when this runs.
-  document.addEventListener('click', function (e) {
-    var onControl = e.composedPath().some(function (n) {
-      return n.id === 'detail' || n.tagName === 'BUTTON' || n.tagName === 'A';
-    });
-    if (!onControl) closeDetail();
-  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { keepInPlace(opener, closeDetail); closeChooser(); } });
 
   // ---------- diagram ----------
   function renderDiagram() {
@@ -484,6 +515,20 @@
     return chip;
   }
 
+  // Number of columns for the boxes: as many rows as needed, then filled evenly (11 boxes with room for 8
+  // become 6 + 5, not 8 + 3).
+  var MIN_COLUMN_REM = 14, COLUMN_GAP_REM = 1.25; // the gap is also in style.css
+  function fitColumns() {
+    var box = document.getElementById('columns');
+    var count = box.children.length;
+    if (box.hidden || !count) return;
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var room = Math.floor((box.clientWidth / rem + COLUMN_GAP_REM) / (MIN_COLUMN_REM + COLUMN_GAP_REM));
+    var rows = Math.ceil(count / Math.max(1, room));
+    box.style.setProperty('--cols', Math.ceil(count / rows));
+  }
+  window.addEventListener('resize', fitColumns);
+
   // "columns" layout: every problem is its own box with its own number of cells (no shared rows, no empty cells).
   function renderColumns(view) {
     var box = document.getElementById('columns');
@@ -499,6 +544,7 @@
       algos.forEach(function (a) { col.appendChild(buildChip(a)); });
       box.appendChild(col);
     });
+    fitColumns();
     renderMath(box);
   }
 

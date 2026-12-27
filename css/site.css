@@ -17,9 +17,17 @@
   --blue-soft: #e9f1fb;
   --red: #c0341d;
   --green: #2b7a3d;
-  --gold: #8a5a00;
   --purple: #6b3fa0;
-  --teal: #0b6e6e;
+
+  /* Meaning of colors in the notes (site-wide): blue = theorem (also lemma, claim, rule), green = proof,
+     orange = definition, red = note, yellow = title.
+     *-line: the exact manim color (manimlib/default_config.yml), for borders and rules.
+     *-text: the same hue made darker, because the manim colors are too light to read on white. */
+  --thm-line: #58c4dd;    --thm-text: #14708a;    --thm-fill: #f1f9fc;    /* BLUE_C */
+  --proof-line: #83c167;  --proof-text: #3f7a28;  --proof-fill: #f6fbf3;  /* GREEN_C */
+  --def-line: #ff862f;    --def-text: #b84f00;    --def-fill: #fff7f0;    /* ORANGE */
+  --note-line: #fc6255;   --note-text: #c9252b;   --note-fill: #fff5f4;   /* RED_C */
+  --title-line: #f4d345;  --title-text: #b88700;                          /* YELLOW_D */
 
   --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
   --font-text: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -38,7 +46,7 @@ body {
   background: var(--bg); color: var(--ink);
   font-family: var(--font-text); font-size: 1.0625rem; line-height: 1.6;
 }
-h1, h2, h3, h4 { font-family: var(--font-ui); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--font-ui); font-weight: 700; line-height: 1.2; text-wrap: balance; color: var(--title-text); }
 h1 { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); letter-spacing: -0.015em; margin: 0; }
 a { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
@@ -72,7 +80,11 @@ img { max-width: 100%; }
 /* ---------- home and background: index of links ---------- */
 .index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 2.5rem; }
 .index.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.index section { border-top: 3px solid var(--ink); padding-top: 1rem; }
+.index section { border-top: 4px solid var(--title-line); padding-top: 1rem; }
+/* The three rows (title, description, list) are shared by all sections, so the lists start on one line. */
+@supports (grid-template-rows: subgrid) {
+  .index section { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+}
 .index h2 { font-size: 1.5rem; margin: 0 0 0.4rem; }
 .index h2 a { color: inherit; text-decoration: none; }
 .index h2 a:hover { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; }
@@ -80,8 +92,8 @@ img { max-width: 100%; }
 .linklist { list-style: none; margin: 0; padding: 0; font-family: var(--font-ui); }
 .linklist a { display: block; padding: 0.6rem 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .linklist a:hover { color: var(--blue); background: var(--soft); }
-.linklist.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
-.linklist .note { display: block; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
+.linklist.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; align-content: start; }
+.linklist .desc { display: block; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
 
 /* ---------- document pages (topics) ---------- */
 .doc-layout {
@@ -103,7 +115,7 @@ nav.toc a.active { background: var(--blue-soft); color: var(--blue); }
 nav.toc .num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 article.doc { min-width: 0; }
-article.doc h2 { font-size: 1.75rem; margin: 3rem 0 1.1rem; padding-top: 1rem; border-top: 3px solid var(--ink); }
+article.doc h2 { font-size: 1.75rem; margin: 3rem 0 1.1rem; padding-top: 1rem; border-top: 4px solid var(--title-line); }
 article.doc h3 { font-size: 1.375rem; margin: 2rem 0 0.9rem; }
 article.doc h4 { font-size: 1.125rem; margin: 1.4rem 0 0.7rem; }
 article.doc .secnum { color: var(--muted); font-weight: 400; margin-right: 0.7rem; }
@@ -114,27 +126,29 @@ article.doc li { margin: 0 0 0.6rem; }
 article.doc li > p:last-child { margin-bottom: 0; }
 article.doc > .lead { margin: 0.6rem 0 0; }
 
-/* numbered environments: <div class="env thm|def|lem|claim|rule|ex|rem" id="..." data-title="..."> */
-.env { margin: 0 0 1.4rem; padding: 1rem 1.25rem; background: var(--soft); border-radius: var(--radius); }
-.env > .env-head { font-family: var(--font-ui); font-weight: 700; margin-bottom: 0.35rem; }
-.env > .env-head .env-title { font-weight: 400; color: var(--ink-2); }
-.env > :last-child { margin-bottom: 0 !important; }
-.env.thm > .env-head, .env.lem > .env-head { color: var(--red); }
-.env.def > .env-head { color: var(--teal); }
-.env.claim > .env-head { color: var(--blue); }
-.env.rule > .env-head { color: var(--green); }
-.env.ex > .env-head { color: var(--gold); }
-.env.rem > .env-head { color: var(--purple); }
-.env.ex { background: none; border: 1px solid var(--line); }
-
-.proof { margin: 0 0 1.6rem; padding: 0 1.25rem; }
-.proof > .proof-head { font-family: var(--font-ui); font-weight: 700; margin-bottom: 0.35rem; }
-.proof::after { content: "\220E"; display: block; text-align: right; line-height: 1; color: var(--muted); }
+/* Boxes: <div class="env thm|def|lem|claim|rule|ex|rem" id="..." data-title="..."> are numbered,
+   <div class="note"> is an unnumbered note, <div class="proof"> a proof. */
+.env, .proof, .note { --line-c: var(--line); --text-c: var(--ink); --fill-c: var(--bg);
+  margin: 0 0 1.4rem; padding: 1rem 1.25rem; background: var(--fill-c); border: 1.5px solid var(--line-c); border-radius: var(--radius); }
+.env.thm, .env.lem, .env.claim, .env.rule { --line-c: var(--thm-line); --text-c: var(--thm-text); --fill-c: var(--thm-fill); }
+.env.def { --line-c: var(--def-line); --text-c: var(--def-text); --fill-c: var(--def-fill); }
+.env.rem, .note { --line-c: var(--note-line); --text-c: var(--note-text); --fill-c: var(--note-fill); }
+.proof { --line-c: var(--proof-line); --text-c: var(--proof-text); --fill-c: var(--proof-fill); }
+.env-head, .proof-head, .note-head { font-family: var(--font-ui); font-weight: 700; margin-bottom: 0.35rem; color: var(--text-c); }
+.env-head .env-title { font-weight: 600; }
+.env > :last-child, .note > :last-child, .proof > :last-child,
+.proof > ol.steps > li:last-child { margin-bottom: 0 !important; }
+.proof { position: relative; }
+.proof > :last-child { padding-right: 1.5rem; } /* room for the end mark */
+/* Drawn, not the character U+220E: in most fonts that one is a tall rectangle. */
+.proof::after { content: ""; position: absolute; right: 1.25rem; bottom: 1.25rem; width: 0.7rem; height: 0.7rem; background: var(--ink); }
+.env + .proof { margin-top: -0.8rem; } /* a proof sits close under its statement */
 article.doc ol.steps { list-style: none; counter-reset: step; padding-left: 0; }
 ol.steps > li { counter-increment: step; position: relative; padding-left: 2.3rem; margin-bottom: 1rem; }
 ol.steps > li::before { content: "(" counter(step) ")"; position: absolute; left: 0; font-family: var(--font-ui); color: var(--muted); }
 
-figure.fig { margin: 0.5rem auto 1.8rem; max-width: 62rem; text-align: center; }
+/* Always centered, and never taller than the window (the figures are 16:9). */
+figure.fig { margin: 1rem auto 2rem; max-width: min(62rem, (100vh - 11rem) * 16 / 9); text-align: center; }
 figure.fig img { display: block; width: 100%; height: auto; }
 figure.fig figcaption { margin-top: 0.4rem; color: var(--ink-2); font-family: var(--font-ui); font-size: 0.9375rem; }
 figure.fig .fignum { font-weight: 700; color: var(--ink); }
@@ -151,17 +165,11 @@ table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(
 .katex-display.fleqn > .katex { padding-left: 1.5rem !important; }
 .katex-display { margin: 0.7rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 
-/* Side by side on wide screens: related blocks (<div class="split"> in the HTML), and every statement with
-   its proof (js/site.js wraps those). "wide-right" gives the second block more room. */
+/* Short related blocks side by side on wide screens (<div class="split"> in the HTML). */
 @media (min-width: 1400px) {
-  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
-  .split.wide-right { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
-  .split:not(.wide-right) > .env { height: calc(100% - 1.4rem); } /* paired boxes end on the same line */
-  .split > .proof { padding-top: 1rem; }
-  .split > figure.fig { margin-top: 0; }
-  /* The statement stays in view while its longer proof scrolls. The .split wrapper is what stops it at the
-     end of that proof: a sticky grid item is limited by its parent, not by its own grid row. */
-  .split > .pin { position: sticky; top: calc(var(--nav-h) + 1rem); }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; margin-bottom: 1.4rem; }
+  .split > * { margin-bottom: 0; } /* the wrapper has the margin; boxes in a pair stretch to the same height */
+  .split > :not(.env, .proof, .note) > :last-child { margin-bottom: 0; }
 }
 
 @media (max-width: 1000px) {
@@ -177,8 +185,7 @@ table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(
   .site-nav .full, .site-nav .home-item { display: none; }
   .site-nav .short { display: inline; }
   .page { padding-top: 1.5rem; }
-  .env { padding: 0.9rem 1rem; }
-  .proof { padding: 0 0.25rem; }
+  .env, .proof, .note { padding: 0.9rem 1rem; }
   table.data { min-width: 38rem; }
 }
 @media print {
