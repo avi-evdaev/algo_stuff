@@ -27,6 +27,7 @@ window.CATALOG = {
   classes: [],    // { id, name, definition }   complexity-class definitions (P, NP, NP-hard, NP-complete)
   rows: [],       // { id, view, label, name?, definition?, alwaysShow? }   order here = row order in the table
   problems: [],   // { id, view, name, definition }   order here = column order in the table
+  // pseudocode: a list of TeX lines, or a list of parts { title, about, lines } when one algorithm uses others.
   algorithms: []  // { id, view, problem, row, name, constraints, complexity, summary, pseudocode, notes }
 };
 

@@ -343,7 +343,13 @@
     if (a.summary) appendRemarks(body, a.summary);
     if (a.pseudocode && a.pseudocode.length) {
       body.appendChild(el('h3', null, 'Pseudocode'));
-      body.appendChild(renderPseudocode(a.pseudocode));
+      // Usually one list of lines. An algorithm that calls other algorithms has several titled parts.
+      if (typeof a.pseudocode[0] === 'string') body.appendChild(renderPseudocode(a.pseudocode));
+      else a.pseudocode.forEach(function (part) {
+        body.appendChild(el('h4', null, part.title)); // the TeX in title and about is typeset by openItem
+        body.appendChild(el('p', 'pseudocode-about', part.about));
+        body.appendChild(renderPseudocode(part.lines));
+      });
     }
     if (a.notes) {
       body.appendChild(el('h3', 'notes', 'Notes'));

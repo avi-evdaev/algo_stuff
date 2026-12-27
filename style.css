@@ -132,6 +132,8 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 .algo-list { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .algo-list .chip + .chip { border-top: 1px solid var(--line); }
 
+#detail h4 { margin: 1.2rem 0 0.2rem; font-size: 1.0625rem; }
+.pseudocode-about { margin: 0 0 0.5rem; }
 .pseudocode { position: relative; margin: 0 0 1.2rem; padding: 0.8rem 1rem; background: var(--soft); border-radius: var(--radius); overflow-x: auto; }
 .pline { display: flex; flex-wrap: wrap; column-gap: 1.6em; line-height: 1.95; }
 .ppart { max-width: 100%; padding-left: 1.4em; text-indent: -1.4em; } /* a wrapped line continues with an indent */
