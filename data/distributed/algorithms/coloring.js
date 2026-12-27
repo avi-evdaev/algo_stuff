@@ -1,4 +1,4 @@
-// Source: lecture notes 5 and lecture slides "Coloring" (slides 13-25).
+// Source: lecture notes 5 and lecture slides "Coloring" (slides 13-36).
 
 // A CONGEST algorithm: the only message is a color from {1, ..., 2*Delta}, which fits in O(log n) bits.
 CATALOG.algorithms.push({
@@ -44,4 +44,31 @@ CATALOG.algorithms.push({
     String.raw`\textbf{return } \varphi(v)`
   ],
   notes: String.raw`<b>The new color is at most Δ + 1.</b> A node has at most $\Delta$ neighbors, so they use at most $\Delta$ of the colors $1, \dots, \Delta + 1$, and one of these colors is free. <b>The coloring stays legal.</b> In the round of color $i$, only nodes with color $i$ change. The coloring was legal before the round, so no two of them are neighbors. So when $v$ picks a color that is free among its neighbors, none of these neighbors changes its color in the same round. <b>Running time.</b> The loop has $c - \Delta - 1$ rounds, and one more round is needed at the start to learn the colors of the neighbors. Together $$(c - \Delta - 1) + 1 = c - \Delta \text{ rounds}.$$ <b>Where the input comes from.</b> If the IDs are $1, \dots, n$, they are a legal coloring with $c = n$ colors, because all IDs are different. This gives a $(\Delta + 1)$-coloring in $O(n - \Delta)$ rounds.`
+});
+
+// Awerbuch, Goldberg, Luby, Plotkin. A CONGEST algorithm: the only message is a color from {1, ..., Delta + 1}.
+// `old` follows the lecture notes ("if the previous color of v is i"): every node changes at most once per iteration.
+CATALOG.algorithms.push({
+  id: 'd-color-iterative-congest',
+  view: 'distributed',
+  problem: 'd-coloring',
+  row: 'd-congest',
+  name: 'Iterative coloring',
+  constraints: ['deterministic', 'log N = number of bits in an ID', 'output: a (Δ+1)-coloring'],
+  complexity: String.raw`$O(\Delta \log N)$ rounds`,
+  summary: String.raw`<b>Input.</b> Only the IDs: every node $v$ has a unique $ID_v$ of $\log N$ bits, and knows $\log N$ and $\Delta$. No coloring is given. <b>Output.</b> A legal coloring of $G$ with $\Delta + 1$ colors: every node $v$ outputs $\varphi(v) \in \{1, \dots, \Delta + 1\}$. <b>Idea.</b> Start with color $1$ everywhere, and go over the bits of the IDs. In every iteration, two groups of nodes that are already legally colored are merged into one: the group with bit $0$ keeps its colors, and the group with bit $1$ picks new colors.`,
+  pseudocode: [
+    String.raw`\textbf{Input: } \text{a unique } ID_v \text{ of } \log N \text{ bits}`,
+    String.raw`\textbf{Output: } \text{a legal } (\Delta + 1)\text{-coloring } \varphi`,
+    '',
+    String.raw`\varphi(v) \gets 1`,
+    String.raw`\textbf{for } x = 1, \dots, \log N: \quad \triangleright\ \text{one iteration for each bit, from the left}`,
+    String.raw`    \mathit{old} \gets \varphi(v)`,
+    String.raw`    \textbf{for } i = 1, \dots, \Delta + 1: \quad \triangleright\ \text{one round for each color } i`,
+    String.raw`        \textbf{if } \text{bit } x \text{ of } ID_v \text{ is } 1 \textbf{ and } \mathit{old} = i:`,
+    String.raw`            \varphi(v) \gets \min\{y \ge 1 : \varphi(u) \ne y \text{ for every neighbor } u\}`,
+    String.raw`            \text{send } \varphi(v) \text{ to all neighbors}`,
+    String.raw`\textbf{return } \varphi(v)`
+  ],
+  notes: String.raw`<b>At most Δ + 1 colors.</b> A node has at most $\Delta$ neighbors, so one of the colors $1, \dots, \Delta + 1$ is always free. <b>Claim.</b> For a bit string $s$, let $U_s$ be the set of nodes whose ID ends with $s$. After iteration $x$, the coloring is legal inside $U_s$, for every $s$ of length $\log N - x$. <b>Base.</b> For $x = 0$, $s$ is a complete ID, so $U_s$ has at most one node, and there is nothing to check. <b>Step.</b> Let $s$ have length $\log N - x$. Bit $x$ is the bit just before $s$, so $U_s = U_{0s} \cup U_{1s}$. By the induction hypothesis, both sets are legally colored before iteration $x$. Let $\{u, v\}$ be an edge inside $U_s$. <b>Both in $U_{0s}$.</b> They do not change, so the edge stays legal. <b>One in each.</b> Only the node in $U_{1s}$ changes, and it picks a color different from its neighbor's. <b>Both in $U_{1s}$.</b> Their old colors are different, so they change in different rounds. The one that changes second picks a color different from the new color of the first. <b>End.</b> After $x = \log N$ iterations, $s$ is the empty string and $U_s = V$, so the whole graph is legally colored. <b>Running time.</b> There are $\log N$ iterations of $\Delta + 1$ rounds each: $$\log N \cdot (\Delta + 1) = O(\Delta \log N) \text{ rounds}.$$ <b>N and n.</b> $N$ is the number of possible IDs. If $N = n$, or if $N$ is polynomial in $n$, then $\log N = O(\log n)$, and this is $O(\Delta \log n)$ rounds.`
 });
