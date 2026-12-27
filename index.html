@@ -8,51 +8,22 @@
 </head>
 <body data-root="" data-page="home">
 
-<main class="page">
+<main class="page index">
   <h1>Useful stuff for CS master's students</h1>
-  <p class="lead">Algorithm tables, and short notes on the background behind them.</p>
 
-  <div class="index">
-    <section>
-      <div>
-        <h2><a href="tables.html#classic">Classic model</a></h2>
-        <p>Algorithms for classic graph problems, ordered by running time.</p>
-      </div>
-      <ul class="linklist" id="problems-classic"></ul>
-    </section>
-    <section>
-      <div>
-        <h2><a href="tables.html#distributed">Distributed model</a></h2>
-        <p>Algorithms and lower bounds in LOCAL, CONGEST, Congested Clique and the asynchronous model.</p>
-      </div>
-      <ul class="linklist" id="problems-distributed"></ul>
-    </section>
-    <section>
-      <div>
-        <h2><a href="tables.html#stochastic-distributed">Stochastic Distributed model</a></h2>
-        <p>Distributed algorithms on a random graph whose edge probabilities are known in advance.</p>
-      </div>
-      <ul class="linklist" id="problems-stochastic-distributed"></ul>
-    </section>
-    <section>
-      <div>
-        <h2><a href="tables.html#stochastic">Stochastic model</a></h2>
-      </div>
-      <p class="empty">Nothing here yet.</p>
-    </section>
-    <section>
-      <div>
-        <h2><a href="background.html">Algorithms &amp; Background</a></h2>
-        <p>Useful topics in algorithms, one page each.</p>
-      </div>
-      <ul class="linklist">
-        <li class="wide"><a href="topics/running-time.html">Running-time definitions
-          <span class="desc">Input size, weakly polynomial, strongly polynomial and pseudo-polynomial algorithms, and asymptotic notation.</span></a></li>
-        <li class="wide"><a href="topics/amplification.html">Probabilistic algorithms and amplification
-          <span class="desc">Markov, Chebyshev and Chernoff, Las Vegas and Monte Carlo algorithms, and how many repetitions make the error small.</span></a></li>
-      </ul>
-    </section>
-  </div>
+  <h2>Algorithm models</h2>
+  <ul>
+    <li><a href="tables.html#classic">Classic model</a></li>
+    <li><a href="tables.html#distributed">Distributed model</a></li>
+    <li><a href="tables.html#stochastic">Stochastic model</a></li>
+    <li><a href="tables.html#stochastic-distributed">Stochastic distributed model</a></li>
+  </ul>
+
+  <h2>Toolkit</h2>
+  <ul>
+    <li><a href="topics/running-time.html">Running-time definitions</a></li>
+    <li><a href="topics/amplification.html">Probabilistic algorithms and amplification</a></li>
+  </ul>
 </main>
 
 <footer class="site-footer">
@@ -60,8 +31,5 @@
 </footer>
 
 <script src="js/site.js"></script>
-<script src="data/catalog.js"></script>
-<script src="data/manifest.js"></script>
-<script src="js/home.js"></script>
 </body>
 </html>

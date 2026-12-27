@@ -84,23 +84,13 @@ img { max-width: 100%; }
 }
 .site-footer p { margin: 0; }
 
-/* ---------- home and background: index of links ----------
-   One full-width row per section: title and description on the left, link tiles on the right.
-   All rows use the same columns, so the tiles line up down the page. */
-.index { margin-top: 2rem; border-bottom: 1px solid var(--line); }
-.index section { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); column-gap: 3rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
-.index h2 { font-size: 1.5rem; margin: 0 0 0.35rem; }
-.index h2 a { color: inherit; text-decoration: none; }
-.index h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-.index p { margin: 0; color: var(--ink-2); line-height: 1.5; }
-.index .empty { color: var(--muted); align-self: center; }
-.linklist { list-style: none; margin: 0; padding: 0; font-family: var(--font-ui);
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.75rem; align-content: start; }
-.linklist .wide { grid-column: span 2; }
-.linklist a { display: block; height: 100%; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius);
-              color: var(--ink); font-weight: 600; line-height: 1.4; text-decoration: none; }
-.linklist a:hover { border-color: var(--title-line); background: var(--title-fill); }
-.linklist .desc { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
+/* ---------- home and toolkit: plain lists of links ---------- */
+.index h2 { font-size: 1.625rem; margin: 2.25rem 0 0.75rem; }
+.index ul { margin: 0; padding-left: 1.4rem; font-size: 1.25rem; }
+.index h1 + ul { margin-top: 1.5rem; }
+.index li { margin: 0.45rem 0; }
+.index li a { text-decoration: none; }
+.index li a:hover { text-decoration: underline; }
 
 /* ---------- document pages (topics) ---------- */
 .doc-layout {
@@ -176,7 +166,6 @@ table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(
   nav.toc { position: static; max-height: none; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 0.9rem; }
   nav.toc summary { margin: 0; }
   nav.toc details[open] summary { margin-bottom: 0.5rem; }
-  .index section { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
 }
 @media (max-width: 700px) {
   .site-nav { gap: 1.1rem; }
@@ -184,7 +173,6 @@ table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(
   .site-nav .full, .site-nav .home-item { display: none; }
   .site-nav .short { display: inline; }
   .page { padding-top: 1.5rem; }
-  .linklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .env, .proof, .note { padding: 0.9rem 1rem; }
   table.data { min-width: 38rem; }
 }

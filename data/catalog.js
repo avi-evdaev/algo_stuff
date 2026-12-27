@@ -13,10 +13,10 @@ window.CATALOG = {
     // Distributed: rows are models, so each cell shows the algorithm's own complexity.
     { id: 'distributed', name: 'Distributed model', rowsTitle: 'Model',      showDiagram: false, showCourse: false,
       hint: 'Click a model, a problem or an algorithm for details. A gray cell has nothing to show.' },
-    { id: 'stochastic-distributed', name: 'Stochastic Distributed model', rowsTitle: 'Model', showDiagram: false, showCourse: false,
-      hint: 'The graph is random: every edge exists with a known probability. Click the model for its definition, or an algorithm for details.' },
     // No entries yet: the tab says so.
-    { id: 'stochastic', name: 'Stochastic model', rowsTitle: 'Model', showDiagram: false, showCourse: false, hint: '' }
+    { id: 'stochastic', name: 'Stochastic model', rowsTitle: 'Model', showDiagram: false, showCourse: false, hint: '' },
+    { id: 'stochastic-distributed', name: 'Stochastic distributed model', rowsTitle: 'Model', showDiagram: false, showCourse: false,
+      hint: 'The graph is random: every edge exists with a known probability. Click the model for its definition, or an algorithm for details.' }
   ],
   // An algorithm's `course` field is one of these ids (default 1).
   courses: [

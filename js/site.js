@@ -26,7 +26,7 @@
   var ITEMS = [
     { id: 'home',       label: 'Home',                    short: 'Home',       href: 'index.html' },
     { id: 'tables',     label: 'Algorithm Tables',        short: 'Tables',     href: 'tables.html' },
-    { id: 'background', label: 'Algorithms & Background', short: 'Background', href: 'background.html' }
+    { id: 'background', label: 'Toolkit', short: 'Toolkit', href: 'background.html' }
   ];
   var current = body.getAttribute('data-page');
   var nav = document.createElement('nav');
