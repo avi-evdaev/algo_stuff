@@ -28,8 +28,8 @@ CATALOG.algorithms.push({
   view: 'distributed',
   problem: 'd-coloring',
   row: 'd-congest',
-  name: 'Color reduction',
-  constraints: ['deterministic', 'input: a c-coloring', 'output: a (Δ+1)-coloring'],
+  name: 'Color reduction (Δ+1)-coloring',
+  constraints: ['deterministic', 'input: a c-coloring'],
   complexity: String.raw`$O(c - \Delta)$ rounds`,
   summary: String.raw`<b>Input.</b> A legal coloring $\varphi$ of $G$ with $c > \Delta + 1$ colors. Every node $v$ knows its own color $\varphi(v) \in \{1, \dots, c\}$, and the numbers $c$ and $\Delta$. <b>Output.</b> A legal coloring of $G$ with $\Delta + 1$ colors: every node $v$ outputs $\varphi(v) \in \{1, \dots, \Delta + 1\}$. <b>Idea.</b> Remove one color in every round, from the largest down. All the nodes that have the removed color move, in the same round, to the smallest color that is free among their neighbors.`,
   pseudocode: [
@@ -53,8 +53,8 @@ CATALOG.algorithms.push({
   view: 'distributed',
   problem: 'd-coloring',
   row: 'd-congest',
-  name: 'Iterative coloring',
-  constraints: ['deterministic', 'log N = number of bits in an ID', 'output: a (Δ+1)-coloring'],
+  name: 'Iterative (Δ+1)-coloring',
+  constraints: ['deterministic', 'log N = number of bits in an ID'],
   complexity: String.raw`$O(\Delta \log N)$ rounds`,
   summary: String.raw`<b>Input.</b> Only the IDs: every node $v$ has a unique $ID_v$ of $\log N$ bits, and knows $\log N$ and $\Delta$. No coloring is given. <b>Output.</b> A legal coloring of $G$ with $\Delta + 1$ colors: every node $v$ outputs $\varphi(v) \in \{1, \dots, \Delta + 1\}$. <b>Idea.</b> Start with color $1$ everywhere, and go over the bits of the IDs. In every iteration, two groups of nodes that are already legally colored are merged into one: the group with bit $0$ keeps its colors, and the group with bit $1$ picks new colors.`,
   pseudocode: [
