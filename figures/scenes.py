@@ -1,8 +1,9 @@
 """Figures for the "Algo Stuff" site, drawn with ManimGL (static final frames).
 
-Render one with:  manimgl scenes.py ClassesFig -w -s --hd   (see render.sh)
-Style follows manimlib/default_config.yml: #333333 background, manim palette,
-thick strokes, translucent fills, Tex (Computer Modern) for all labels.
+Render one with:  manimgl scenes.py ClassesFig -w -s --hd -c "#FFFFFF"   (see render.sh)
+White background and dark text, to match the site (css/site.css): the manim color names used below are
+redefined with darker values, because the default palette is made for a dark background.
+Thick strokes, translucent fills, Tex (Computer Modern) for all labels.
 """
 import math
 import re
@@ -12,6 +13,21 @@ import numpy as np
 from manimlib import *
 
 SITE = Path(__file__).resolve().parent.parent
+
+# Light theme (the white background itself is the -c flag in render.sh). These replace the names imported from manimlib, in this file only.
+WHITE = "#111111"     # the "ink" color: manim's name for its default text color
+GREY_A = "#3D3D3D"
+GREY_B = "#666666"
+GREY_D = "#DCDCDC"    # grid lines
+BLUE_C = "#1558A8"
+TEAL_C = "#0B6E6E"
+GREEN_C = "#2B7A3D"
+YELLOW_D = "#B36B00"
+GOLD_C = "#8A5A00"
+RED_C = "#C0341D"
+MAROON_C = "#A8325A"
+PURPLE_B = "#6B3FA0"
+PURPLE_C = "#6B3FA0"
 
 
 # ---------------------------------------------------------------- helpers
@@ -72,7 +88,7 @@ class ClassesFig(Scene):
         def lines(names, size, skip="0.55em"):
             """One Tex block, one problem per line, consistent baseline spacing, left aligned."""
             body = (r"\\[" + skip + "]").join(r"\text{" + n.replace("&", r"\&") + "}" for n in names)
-            return Tex(r"\begin{array}{l}" + body + r"\end{array}", font_size=size)
+            return M(r"\begin{array}{l}" + body + r"\end{array}", size)
 
         cy = 0.35
         np_c, nph_c = LEFT * 1.3 + UP * cy, RIGHT * 3.75 + UP * cy
@@ -364,7 +380,7 @@ class LvMcFig(Scene):
         y1 = 1.3
         self.add(arrow([gx0, y1, 0], [gx1, y1, 0], LV))
         top = VGroup(
-            Tex(r"\text{run } A\text{, stop after } 2T \text{ steps}", font_size=34),
+            M(r"\text{run } A\text{, stop after } 2T \text{ steps}", 34),
             Tex(r"\text{Markov: } \Pr[R \ge 2T] \le \tfrac12", font_size=32).set_color(GREY_A),
             Tex(r"\Rightarrow\ \text{error} \le \tfrac12", font_size=34).set_color(LV),
         ).arrange(DOWN, buff=0.2)
@@ -375,7 +391,7 @@ class LvMcFig(Scene):
         y2 = -1.3
         self.add(arrow([gx1, y2, 0], [gx0, y2, 0], MC))
         bot = VGroup(
-            Tex(r"\text{repeat: run } A\text{, check the answer,}", font_size=34),
+            M(r"\text{repeat: run } A\text{, check the answer,}", 34),
             T("until the checker accepts", 34),
             Tex(r"\text{always correct, } \mathbb{E}[\text{time}] \le (T+V)/p", font_size=32).set_color(GREY_A),
         ).arrange(DOWN, buff=0.2)

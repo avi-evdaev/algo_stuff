@@ -1,111 +1,156 @@
-/* Algorithm Tables page. Extends css/site.css (colors and fonts come from its variables). */
+/* Algorithm Tables page. Extends css/site.css (colors, fonts and --gutter come from its variables). */
 
-.page-title { max-width: 1400px; margin: 0 auto; padding: 1.6rem 1.25rem 0.2rem; }
-.page-title h1 { font-size: 2.3rem; line-height: 1.2; margin: 0 0 0.4rem; }
-.page-title .lead { margin-bottom: 0.6rem; }
+/* A compact header: on this page the table needs the height. */
+.page-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.5rem; padding: 1.25rem var(--gutter) 0; }
+.page-title h1 { font-size: 2rem; }
+.page-title .lead { margin: 0; font-size: 1.0625rem; }
 
 /* tabs */
-#tabs { display: flex; gap: 0.5rem; padding: 0.6rem 1.25rem 0; border-bottom: 2px solid var(--border); font-family: var(--font-mono); }
-.tab { font: inherit; font-size: 1.05rem; font-weight: 700; padding: 0.55rem 1.5rem; cursor: pointer;
-       background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-bottom: none;
-       border-radius: 8px 8px 0 0; margin-bottom: -2px; }
-.tab:hover { background: var(--panel); color: var(--text); }
-.tab.active { background: var(--panel); color: var(--blue); border-color: var(--border);
-              border-bottom: 2px solid var(--panel); box-shadow: inset 0 3px 0 var(--blue); }
+#tabs { display: flex; gap: 2rem; margin: 0.5rem var(--gutter) 0; border-bottom: 1px solid var(--line); font-family: var(--font-ui); }
+.tab { padding: 0.6rem 0; margin-bottom: -1px; font-size: 1.125rem; font-weight: 600; cursor: pointer;
+       background: none; color: var(--muted); border: none; border-bottom: 3px solid transparent; }
+.tab:hover { color: var(--blue); }
+.tab.active { color: var(--ink); border-bottom-color: var(--ink); }
 
-main { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; }
-#table-wrap { flex: 1 1 auto; overflow-x: auto; }
-#detail { flex: 0 0 46rem; max-width: 55%; position: sticky; top: 4rem; max-height: calc(100vh - 5rem);
-          overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-          padding: 0 1rem 1rem; }
-.hint { color: var(--muted); }
+/* ---------- complexity-classes diagram (HTML boxes placed by a grid, built by app.js) ----------
+   Columns: P | rest of NP | NP-complete | rest of NP-hard. The NP box covers the first three,
+   the NP-hard box the last two, so their overlap is exactly the NP-complete column.
+   Text is ordinary page text, so it stays readable when the diagram is narrow. */
+#diagram-wrap { padding: 1.1rem var(--gutter) 0; }
+#diagram { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2.2fr);
+           grid-template-rows: auto 1fr auto; font-family: var(--font-ui); }
+#diagram.has-intermediate { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2.2fr); }
+.zone { border: 2px solid; border-radius: 1.25rem; }
+.zone-np  { grid-area: 1 / 1 / 4 / 4; margin-bottom: 1rem; border-color: var(--blue); background: rgba(21, 88, 168, 0.07); }
+.zone-nph { grid-area: 1 / 3 / 4 / 5; margin-top: 1rem; border-color: var(--red); background: rgba(192, 52, 29, 0.07); }
+.zone-p   { grid-area: 2 / 1; margin: 0 0 2.25rem 1.25rem; padding: 0.7rem 1.25rem 0.9rem; border-color: var(--green); background: #e6f3e8; }
+.zone-text { z-index: 1; padding: 0 1.25rem; }
+.at-np  { grid-area: 1 / 1; padding-top: 0.6rem; padding-bottom: 0.4rem; }
+.at-npi { grid-area: 2 / 2; }
+.at-npc { grid-area: 2 / 3; }
+.at-nph { grid-area: 2 / 4; }
+.zone-label { display: inline-block; padding: 0.1rem 0; font-size: 1.1875rem; font-weight: 700; background: none; border: none; text-align: left; }
+button.zone-label { cursor: pointer; }
+button.zone-label:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.label-np { color: var(--blue); } .label-nph { color: var(--red); } .label-p { color: var(--green); } .label-npc { color: var(--purple); }
+.zone-problems { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); column-gap: 1rem; }
+.zone-text .zone-problems { grid-template-columns: minmax(0, 1fr); }
+.dprob { padding: 0.25rem 0; background: none; border: none; text-align: left; cursor: pointer; font-size: 1.0625rem; }
+.dprob:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 0.2em; }
+.diagram-note { color: var(--muted); font-family: var(--font-ui); font-size: 0.9375rem; margin: 0.7rem 0 0; }
+.diagram-note .dprob { display: inline; padding: 0; font-size: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 0.18em; }
 
-/* table (Distributed tab) */
-table { border-collapse: collapse; }
-th, td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; vertical-align: top; }
-thead th { background: var(--panel); color: var(--text); font-family: var(--font-mono); font-size: 0.95rem; }
-th.problem, th.corner { text-align: center; }
-th.problem button { font: inherit; font-weight: 700; background: none; border: none; cursor: pointer;
-                    color: var(--blue); text-decoration: underline; }
-th.problem button:hover { color: var(--yellow); }
-tbody th { background: var(--panel); text-align: left; white-space: nowrap; font-weight: normal; }
-tbody th.clickable { cursor: pointer; color: var(--blue); text-decoration: underline; font-weight: 600; }
-tbody th.clickable:hover, tbody th.clickable:focus { background: var(--panel-2); color: var(--yellow); outline: none; }
-td.empty { background: rgba(255, 255, 255, 0.02); }
-th.selected { background: var(--blue-e) !important; color: var(--white); }
-
-/* "columns" layout (Classic tab): one independent column per problem */
-#table[hidden], #columns[hidden] { display: none; }
-#columns { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-start; }
-.column { flex: 0 0 12.5rem; }
-.column-head { text-align: center; background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--blue);
-               border-radius: 4px; padding: 0.45rem 0.4rem; margin-bottom: 0.5rem; }
-.column-head button { font: inherit; font-weight: 700; background: none; border: none; cursor: pointer; color: var(--blue); text-decoration: underline; }
-.column-head button:hover { color: var(--yellow); }
-.column-head.selected { background: var(--blue-e); }
-.column-head.selected button { color: var(--white); }
-.column .chip { border: 1px solid var(--border); border-left: 4px solid transparent; margin-bottom: 0.5rem;
-                padding-top: 0.35rem; padding-bottom: 0.35rem; background: var(--panel); }
-.column .chip:hover, .column .chip:focus { border-color: var(--blue); }
-.column .chip.selected { border-color: var(--blue); border-left-color: var(--yellow); background: var(--panel-2); }
-.column .chip .cx { font-size: 1.05rem; font-weight: 600; }
-
-/* chips: one clickable block per algorithm inside a cell */
-.chip { position: relative; margin-bottom: 0.35rem; padding: 0.2rem 1.3rem 0.2rem 0.35rem; border-left: 4px solid transparent; border-radius: 3px; cursor: pointer; }
-.chip:last-child { margin-bottom: 0; }
-.chip:hover, .chip:focus { background: var(--panel-2); outline: none; }
-.chip.selected { background: var(--panel-2); border-left-color: var(--yellow); }
-.chip .name { font-weight: 600; }
-.chip .cx { font-size: 0.9rem; color: var(--text-2); }
-.view-distributed .chip + .chip { border-top: 1px solid var(--grey-c); margin-top: 0.45rem; padding-top: 0.45rem; }
-.tag { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; background: var(--grey-d); color: var(--text-2);
-       border-radius: 3px; padding: 0 0.35rem; margin: 0 0.2rem 0.1rem 0; }
-.tag.lb { background: rgba(252, 98, 85, 0.2); color: var(--red); border: 1px solid var(--red); }
-
-/* course legend and dots */
-#legend { display: flex; gap: 1.5rem; align-items: center; padding: 0.6rem 1.25rem 0; font-family: var(--font-mono); font-size: 0.95rem; color: var(--text-2); }
-#legend[hidden] { display: none; }
+/* line above the table: how to read it, and what the course dots mean */
+#legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 2rem; padding: 1.1rem var(--gutter) 0.8rem;
+          font-family: var(--font-ui); color: var(--ink-2); }
+.legend-side { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; }
+.legend-courses { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
 .legend-item { display: inline-flex; align-items: center; gap: 0.45rem; }
-.course-dot { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%; flex: none; }
-.chip .course-dot { position: absolute; top: 0.3rem; right: 0.3rem; width: 0.7rem; height: 0.7rem; }
-#detail .where .course-dot { width: 0.65rem; height: 0.65rem; margin-left: 0.4rem; vertical-align: baseline; }
+.course-dot { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
 
-/* detail panel */
-#detail .where { color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem; margin: 0 0 0.3rem; }
-#detail h2 { font-size: 1.25rem; color: var(--yellow); }
-#detail h3 { font-size: 1.05rem; margin-bottom: 0.3rem; color: var(--teal); }
-#detail .algo { border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 1rem; }
-.pseudocode { background: var(--bg); border-left: 3px solid var(--blue); border-radius: 4px; padding: 0.5rem 0.8rem; overflow-x: auto; }
-.pline { line-height: 1.9; white-space: nowrap; }
+main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
+[hidden] { display: none !important; }
+
+/* ---------- classic tab: one box per problem ---------- */
+#columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem; }
+.column { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.column-head { border-bottom: 2px solid var(--ink); font-family: var(--font-ui); }
+.column-head button, th.problem button, tbody th button {
+  display: block; width: 100%; padding: 0.65rem 0.9rem; background: none; border: none; cursor: pointer; text-align: left; font-weight: 700; }
+.column-head button { font-size: 1.125rem; }
+.column-head button:hover, th.problem button:hover, tbody th button:hover { background: var(--soft); color: var(--blue); }
+.column-head.selected, th.selected { background: var(--blue-soft) !important; color: var(--blue); }
+.column .chip + .chip { border-top: 1px solid var(--line); }
+
+/* chip: one algorithm (complexity, name, conditions) */
+.chip { position: relative; display: block; width: 100%; padding: 0.7rem 0.9rem; background: none; border: none;
+        text-align: left; cursor: pointer; font-family: var(--font-ui); line-height: 1.35; }
+.chip:hover { background: var(--soft); }
+.chip:focus-visible, .column-head button:focus-visible, thead button:focus-visible, tbody th button:focus-visible { outline-offset: -2px; }
+.chip.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 2px var(--blue); }
+.chip > span { display: block; }
+.chip .cx { padding-right: 1.2rem; }
+.chip .name { margin-top: 0.15rem; font-weight: 600; overflow-wrap: break-word; }
+.conditions { margin-top: 0.15rem; color: var(--muted); font-size: 0.875rem; }
+.conditions .lb { color: var(--red); font-weight: 600; }
+.chip > .course-dot { position: absolute; top: 0.95rem; right: 0.9rem; display: block; }
+
+/* ---------- distributed tab: models x problems ---------- */
+/* separate borders: collapsed borders do not move with sticky header cells */
+#table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); }
+#table th, #table td { padding: 0; vertical-align: top; text-align: left; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#table tr > :last-child { border-right: none; }
+#table tbody tr:last-child > * { border-bottom: none; }
+#table thead th { position: sticky; top: var(--nav-h); z-index: 2; background: var(--bg); font-family: var(--font-ui); border-bottom: 2px solid var(--ink); }
+#table .corner { width: 8.5rem; padding: 0.65rem 0.9rem; color: var(--muted); font-weight: 400; }
+#table tbody th { font-family: var(--font-ui); background: var(--bg); }
+#table td.empty { background: var(--soft); }
+#table .chip { padding: 0.65rem 0.7rem; }
+#table .chip + .chip { border-top: 1px solid var(--line); }
+#table th.problem button { padding-inline: 0.7rem; }
+
+/* ---------- detail panel: slides over the right side, only while something is open ---------- */
+.panel { position: fixed; z-index: 40; top: var(--nav-h); right: 0; bottom: 0; width: min(46rem, 100vw); overflow-y: auto; overscroll-behavior: contain;
+          background: var(--bg); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14); outline: none; }
+/* the chooser is narrow, and on a wide screen the page shrinks beside it instead of being covered */
+#chooser { width: min(24rem, 100vw); box-shadow: none; }
+#chooser .detail-head h2 { font-size: 1.25rem; line-height: 1.6; }
+#chooser .detail-head, #chooser .detail-body { padding-inline: 1.25rem; }
+#chooser .detail-body { font-family: var(--font-ui); line-height: 1.35; }
+@media (min-width: 1000px) { body.choosing > :not(.site-nav):not(.panel) { margin-right: 24rem; } body.choosing > #tabs { margin-right: calc(24rem + var(--gutter)); } }
+.choice { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.3rem 0; cursor: pointer; }
+.choice:hover { color: var(--blue); }
+.choice input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0.08rem 0 0; accent-color: var(--blue); }
+.choice-actions { display: flex; gap: 0.6rem; margin: 0.9rem 0 0; }
+.choice-group { margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+.choice-problem { font-weight: 700; }
+.choice-group .choice:not(.choice-problem) { padding-left: 1.65rem; }
+.no-conditions .conditions { display: none; }
+
+.detail-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+               padding: 1.25rem 1.75rem 0.9rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+.detail-head h2 { margin: 0; font-size: 1.5rem; }
+.detail-close { flex: none; padding: 0.35rem 0.8rem; background: none; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-family: var(--font-ui); font-size: 0.9375rem; }
+.detail-close:hover { border-color: var(--ink); }
+.detail-body { padding: 1.1rem 1.75rem 2.5rem; }
+.detail-body h3 { margin: 1.6rem 0 0.5rem; font-size: 1.125rem; }
+.detail-body p { margin: 0 0 0.9rem; }
+.detail-body ul { margin: 0 0 1rem; padding-left: 1.4rem; }
+.detail-body li { margin-bottom: 0.5rem; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.4rem 1.25rem; margin: 0 0 1.2rem; font-family: var(--font-ui); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.linkbtn { padding: 0; background: none; border: none; cursor: pointer; color: var(--blue); text-decoration: underline; text-underline-offset: 0.18em; }
+.algo-list { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.algo-list .chip + .chip { border-top: 1px solid var(--line); }
+
+.pseudocode { position: relative; margin: 0 0 1.2rem; padding: 0.8rem 1rem; background: var(--soft); border-radius: var(--radius); overflow-x: auto; }
+.pline { line-height: 1.95; white-space: nowrap; }
 .pline.blank { height: 0.8em; }
 .pline.perror { color: var(--red); font-family: var(--font-mono); }
-#detail pre { background: var(--bg); color: var(--text-2); padding: 0.6rem; border-radius: 4px; white-space: pre-wrap; overflow-x: auto; font-family: var(--font-mono); }
-#detail code { font-family: var(--font-mono); }
-#detail table th, #detail table td { border-color: var(--border); }
 
-/* complexity-classes diagram (SVG drawn by app.js) */
-#diagram-wrap { max-width: 1100px; margin: 0.5rem auto 0; padding: 0 1rem; }
-#diagram { width: 100%; height: auto; display: block; }
-.diagram-note { color: var(--muted); font-size: 0.95rem; margin: 0.2rem 0 0; text-align: center; }
-.zone { stroke-width: 2.5; }
-.zone-np  { fill: rgba(88, 196, 221, 0.16); stroke: var(--blue); }
-.zone-nph { fill: rgba(252, 98, 85, 0.16);  stroke: var(--red); }
-.zone-p   { fill: rgba(131, 193, 103, 0.30); stroke: var(--green); }
-.zone-label { font: 700 18px var(--font-text); fill: var(--white); text-anchor: middle; }
-.zone-label.clickable { fill: var(--yellow); cursor: pointer; }
-.zone-label.clickable:hover, .zone-label.clickable:focus { text-decoration: underline; outline: none; }
-.dprob { font: 13px var(--font-text); fill: var(--blue); text-anchor: middle; cursor: pointer; }
-.dprob:hover, .dprob:focus { text-decoration: underline; outline: none; font-weight: 700; fill: var(--white); }
+#reference { padding: 0 var(--gutter) 2rem; }
+#reference p { margin: 0; }
 
-/* definitions pointer under the table */
-#reference { max-width: 1400px; margin: 1rem auto 0; padding: 0.5rem 1.25rem 3rem; border-top: 2px solid var(--border); }
-#reference h2 { font-size: 1.4rem; }
+#errors { margin: 1rem var(--gutter) 0; padding: 0.7rem 1rem; background: #fdecea; color: var(--red); border-radius: var(--radius); font-family: var(--font-ui); }
 
-#errors { background: rgba(252, 98, 85, 0.15); color: var(--red); border-left: 4px solid var(--red); padding: 0.5rem 1.25rem; }
-#errors[hidden] { display: none; }
-#errors div { margin: 0.2rem 0; }
-
-/* static manim render of the classes diagram, collapsed by default */
-.static-fig { max-width: 900px; margin: 0.6rem auto 0; color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem; text-align: center; }
-.static-fig summary { cursor: pointer; }
-.static-fig img { display: block; max-width: 100%; height: auto; margin: 0.6rem auto 0; border: 1px solid var(--border); border-radius: 8px; }
+/* Ten columns do not fit below this width: the table scrolls sideways and the model names stay visible. */
+@media (max-width: 1250px) {
+  #table-wrap { position: relative; overflow-x: auto; }
+  #table { min-width: calc(8.5rem + var(--problems) * 8.8rem); }
+  #table thead th { position: static; }
+  #table tbody th { position: sticky; left: 0; z-index: 1; }
+}
+/* Narrow: the same diagram turned by 90 degrees, NP on top and NP-hard below it. */
+@media (max-width: 800px) {
+  #diagram, #diagram.has-intermediate { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .zone-np  { grid-area: 1 / 1 / 5 / 2; margin: 0 1rem 0 0; }
+  .zone-nph { grid-area: 4 / 1 / 6 / 2; margin: 0 0 0 1rem; }
+  .at-np  { grid-area: 1 / 1; }
+  .zone-p { grid-area: 2 / 1; margin: 0 2rem 1rem 1rem; padding-inline: 1rem; }
+  .at-npi { grid-area: 3 / 1; }
+  .at-npc { grid-area: 4 / 1; padding: 0.6rem 2.25rem 0.8rem; }
+  .at-nph { grid-area: 5 / 1; padding: 0.6rem 2.25rem 0.8rem; min-height: 3.5rem; }
+  .zone-problems { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); column-gap: 0.75rem; }
+  .detail-head, .detail-body { padding-inline: 1rem; }
+}

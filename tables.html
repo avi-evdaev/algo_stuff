@@ -18,24 +18,28 @@
 </header>
 <nav id="tabs" role="tablist" aria-label="Model"></nav>
 <div id="errors" hidden></div>
-<section id="diagram-wrap">
-  <svg id="diagram" viewBox="0 0 900 345" role="img" aria-label="Complexity classes diagram"></svg>
-  <p class="diagram-note">Placement is for the decision version of each problem, assuming P &ne; NP. Click a class name or a problem to see its definition.</p>
-  <details class="static-fig"><summary>Static version of this diagram (rendered with manim)</summary><img src="assets/figures/fig-complexity-classes.png" alt="Complexity classes: P inside NP, NP-hard overlapping NP in NP-complete"></details>
+<section id="diagram-wrap" aria-label="Complexity classes diagram" hidden>
+  <div id="diagram"></div>
+  <p class="diagram-note" id="diagram-note">Each problem is placed by its decision version, assuming P &ne; NP. Click a class or a problem for its definition.</p>
 </section>
-<div id="legend" hidden></div>
+<div id="legend"></div>
 <main>
   <div id="table-wrap">
-    <table id="table"></table>
+    <table id="table" hidden></table>
     <div id="columns"></div>
+    <p id="nothing" hidden>No algorithms are selected. Use &ldquo;Choose what to show&rdquo; above the table.</p>
   </div>
-  <aside id="detail"><p class="hint">Click a column name for the exact problem definition, or a cell for its algorithms.</p></aside>
 </main>
+<aside id="detail" class="panel" aria-label="Details" tabindex="-1" hidden></aside>
+<aside id="chooser" class="panel" aria-label="Choose what to show" tabindex="-1" hidden></aside>
 
 <section id="reference">
-  <h2>Definitions</h2>
-  <p>Weakly / strongly / pseudo-polynomial running times and asymptotic notation are defined in <a href="topics/running-time.html">Algorithms &amp; Background &rarr; Running-time definitions</a>.</p>
+  <p>Weakly, strongly and pseudo-polynomial running times and asymptotic notation are defined in <a href="topics/running-time.html">Running-time definitions</a>.</p>
 </section>
+
+<footer class="site-footer">
+  <p>I built this page for myself while learning new topics, so it may contain errors. If you find one, please send it to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.</p>
+</footer>
 
 <script src="js/site.js"></script>
 <script src="data/catalog.js"></script>

@@ -6,7 +6,7 @@
 #   * the ManimGL checkout is at $MANIM_DIR (used via PYTHONPATH, not pip-installed)
 #   * LaTeX (latex, dvisvgm) is in /Library/TeX/texbin; ffmpeg is NOT needed (stills only)
 set -euo pipefail
-MANIM_VENV="${MANIM_VENV:-/private/tmp/claude-502/s/074617662579/scratchpad/manimenv}"
+MANIM_VENV="${MANIM_VENV:-$HOME/manimenv}"
 MANIM_DIR="${MANIM_DIR:-/Users/aevdaev/Desktop/technion/manim}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/../assets/figures"
@@ -19,7 +19,7 @@ export PYTHONDONTWRITEBYTECODE=1  # keep the manim checkout clean (no __pycache_
 # scene class : output file name
 render() {
   # -w with -s writes only the last frame as a PNG (no window, no ffmpeg)
-  (cd "$HERE" && "$MANIM_VENV/bin/python" -m manimlib scenes.py "$1" -w -s --hd \
+  (cd "$HERE" && "$MANIM_VENV/bin/python" -m manimlib scenes.py "$1" -w -s --hd -c "#FFFFFF" \
       --video_dir "$TMP" --file_name "$2" >/dev/null)
   cp "$TMP/$2.png" "$OUT/$2.png"
   echo "wrote $OUT/$2.png"

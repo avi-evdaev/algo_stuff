@@ -5,10 +5,10 @@
 CATALOG.rows.push(
   { id: 'one-eval',      label: String.raw`$1$ evaluation of $p$` },
   { id: 'n-plus-m',      label: String.raw`$O(n+m)$` },
+  { id: 'm-plus-n-log-n', label: String.raw`$O(m + n \log n)$` },
   { id: 'n2',            label: String.raw`$O(n^2)$` },
   { id: 'n2-log-n',      label: String.raw`$O(n^2 \log n)$` },
   { id: 'n2-log3-n',     label: String.raw`$O(n^2 \log^3 n)$` },
-  { id: 'm-plus-n-log-n', label: String.raw`$O(m + n \log n)$` },
   { id: 'm-log-n',       label: String.raw`$O(m \log n)$` },
   { id: 'm-sqrt-n',      label: String.raw`$O(m \sqrt{n})$` },
   { id: 'nm',            label: String.raw`$O(nm)$` },

@@ -26,42 +26,48 @@
 
 <h2 id="weakly">Weakly polynomial</h2>
 
+<div class="split">
 <div class="env def" id="def-weakly" data-title="Weakly polynomial">
 <p>The running time is bounded by a polynomial in the input size $L$ in bits. The number of arithmetic operations may depend on the magnitude of the numbers, but only through their number of bits, i.e., through $\log C$.</p>
 </div>
-
 <div class="env ex" id="ex-weakly">
 <p>$O(nm\log(nM))$ for minimum mean cycle by binary search.</p>
+</div>
 </div>
 
 <h2 id="strongly">Strongly polynomial</h2>
 
+<div class="split">
 <div class="env def" id="def-strongly" data-title="Strongly polynomial">
 <p>Two conditions: (1) the number of elementary operations (addition, subtraction, multiplication, division, comparison) is bounded by a polynomial in the <em>number</em> of input numbers (for a graph: in $n$ and $m$), independent of how large the numbers are; and (2) the space is polynomial in $L$ (the numbers that appear during the run do not grow beyond a polynomial number of bits).</p>
 </div>
-
 <div class="env ex" id="ex-strongly">
 <p>Edmonds-Karp $O(nm^2)$, Dijkstra, Kruskal, Karp's minimum mean cycle $O(nm)$, minimum-mean cycle canceling $O(m^2 n \log n)$ iterations.</p>
+</div>
 </div>
 
 <h2 id="pseudo">Pseudo-polynomial</h2>
 
+<div class="split">
 <div class="env def" id="def-pseudo" data-title="Pseudo-polynomial">
 <p>The running time is bounded by a polynomial in the <em>numeric values</em> of the input numbers (as if they were written in unary), but not in their bit length: it can be exponential in $L$.</p>
 </div>
-
 <div class="env ex" id="ex-pseudo">
 <p>Ford-Fulkerson $O(m\,|f^*|)$ with integer capacities, Knapsack $O(nW)$, generic cycle canceling.</p>
+</div>
 </div>
 
 <h2 id="relate">How they relate</h2>
 
+<div class="split wide-right">
+<div>
 <p>Strongly polynomial implies weakly polynomial (polynomial time in the usual sense). A pseudo-polynomial algorithm is polynomial time only when the numbers in the input are bounded by a polynomial in the input size.</p>
-
+</div>
 <figure class="fig" id="fig-running-time">
-<img src="../assets/figures/fig-running-time.png" alt="Strongly polynomial, weakly polynomial and pseudo-polynomial running times">
+<img width="1920" height="1080" src="../assets/figures/fig-running-time.png" alt="Strongly polynomial, weakly polynomial and pseudo-polynomial running times">
 <figcaption>Strongly polynomial, weakly polynomial and pseudo-polynomial running times.</figcaption>
 </figure>
+</div>
 
 <h2 id="asymptotic">Asymptotic notation</h2>
 
@@ -78,20 +84,22 @@
 </tbody>
 </table>
 
+<div class="split">
 <div class="env def" id="def-poly" data-title="Polynomial">
 <p>$\mathrm{poly}(t) = a_0 + a_1 t + a_2 t^2 + \dots + a_k t^k = O(t^k)$.</p>
 </div>
-
 <div class="env def" id="def-polylog" data-title="Polylogarithmic">
 <p>$f(n) = \mathrm{polylog}(n)$ means there is $k$ such that $f(n) = O(\log^k n)$.</p>
 </div>
+</div>
 
+<div class="split">
 <div class="env def" id="def-softo" data-title="Soft-O">
 <p>$f(n) = \tilde{O}(g(n))$ means there is $k$ such that $f(n) = O\bigl(g(n) \cdot \log^k n\bigr)$. The same for $\tilde{o}$: $f(n) = \tilde{o}(g(n))$ means there is $k$ such that $f(n) = o\bigl(g(n) \cdot \log^k n\bigr)$.</p>
 </div>
-
 <div class="env def" id="def-softomega" data-title="Soft-Omega">
 <p>$f(n) = \tilde{\Omega}(g(n))$ means there is $k$ such that $f(n) = \Omega\!\left(\dfrac{g(n)}{\log^k n}\right)$. The same for $\tilde{\omega}$: $f(n) = \tilde{\omega}(g(n))$ means there is $k$ such that $f(n) = \omega\!\left(\dfrac{g(n)}{\log^k n}\right)$.</p>
+</div>
 </div>
 
 <div class="env def" id="def-softtheta" data-title="Soft-Theta">
@@ -102,7 +110,7 @@
 </div>
 
 <footer class="site-footer">
-  This webpage is constructed for myself during and for learning new topics. It may contain errors. Please send any error to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.
+  <p>I built this page for myself while learning new topics, so it may contain errors. If you find one, please send it to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.</p>
 </footer>
 
 <script src="../js/site.js"></script>

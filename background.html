@@ -12,22 +12,36 @@
   <h1>Algorithms &amp; Background</h1>
   <p class="lead">Useful topics in algorithms. Each topic is its own page, with numbered sections and a linked table of contents.</p>
 
-  <div class="topic-list">
-    <a class="card" href="topics/running-time.html">
-      <h2>1. Running-time definitions</h2>
-      <p>Input size, weakly polynomial, strongly polynomial and pseudo-polynomial algorithms, and asymptotic notation.</p>
-      <span class="go">open topic &rarr;</span>
-    </a>
-    <a class="card c-gold" href="topics/amplification.html">
-      <h2>2. Probabilistic algorithms and amplification</h2>
-      <p>Probability tools (Markov, Chebyshev, Chernoff), Las Vegas and Monte Carlo algorithms, and how many repetitions make the error small.</p>
-      <span class="go">open topic &rarr;</span>
-    </a>
+  <div class="index two">
+    <section>
+      <h2><a href="topics/running-time.html">Running-time definitions</a></h2>
+      <p>What polynomial running time means for numeric inputs, and the asymptotic notation used in the tables.</p>
+      <ul class="linklist">
+        <li><a href="topics/running-time.html#input-size">Input size</a></li>
+        <li><a href="topics/running-time.html#weakly">Weakly polynomial</a></li>
+        <li><a href="topics/running-time.html#strongly">Strongly polynomial</a></li>
+        <li><a href="topics/running-time.html#pseudo">Pseudo-polynomial</a></li>
+        <li><a href="topics/running-time.html#relate">How they relate</a></li>
+        <li><a href="topics/running-time.html#asymptotic">Asymptotic notation</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2><a href="topics/amplification.html">Probabilistic algorithms and amplification</a></h2>
+      <p>Probability tools, Las Vegas and Monte Carlo algorithms, and how many repetitions make the error small.</p>
+      <ul class="linklist">
+        <li><a href="topics/amplification.html#sec-prob">Probability background
+          <span class="note">Variance, independence, Markov, Chebyshev, weak law of large numbers, Chernoff</span></a></li>
+        <li><a href="topics/amplification.html#sec-prob-alg">Probabilistic algorithms
+          <span class="note">Types of error, Las Vegas versus Monte Carlo</span></a></li>
+        <li><a href="topics/amplification.html#sec-amp">Amplification
+          <span class="note">Which analysis to use, geometric random variable, majority vote</span></a></li>
+      </ul>
+    </section>
   </div>
 </main>
 
 <footer class="site-footer">
-  This webpage is constructed for myself during and for learning new topics. It may contain errors. Please send any error to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.
+  <p>I built this page for myself while learning new topics, so it may contain errors. If you find one, please send it to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.</p>
 </footer>
 
 <script src="js/site.js"></script>

@@ -13,6 +13,8 @@
        <figure class="fig" id="f"><img ...><figcaption>text</figcaption></figure>   numbered "Figure 1:"
        <a class="ref" href="#x"></a>     text is filled in: "Theorem 1.3", "Section 2.1", "Figure 2"
      <nav class="toc" id="toc"></nav>    filled with links to every h2/h3
+     <div class="split"> A B </div>      A and B side by side on wide screens (an .env directly followed by its
+                                         .proof is wrapped automatically)
 */
 (function () {
   'use strict';
@@ -21,26 +23,32 @@
   var root = body.getAttribute('data-root') || '';
 
   // ---------- 1. navigation ----------
+  // `short` is shown instead of `label` on a phone.
   var ITEMS = [
-    { id: 'home',       label: 'Home',                  href: 'index.html' },
-    { id: 'tables',     label: 'Algorithm Tables',      href: 'tables.html' },
-    { id: 'background', label: 'Algorithms & Background', href: 'background.html' }
+    { id: 'home',       label: 'Home',                    short: 'Home',       href: 'index.html' },
+    { id: 'tables',     label: 'Algorithm Tables',        short: 'Tables',     href: 'tables.html' },
+    { id: 'background', label: 'Algorithms & Background', short: 'Background', href: 'background.html' }
   ];
   var current = body.getAttribute('data-page');
   var nav = document.createElement('nav');
   nav.className = 'site-nav';
   nav.setAttribute('aria-label', 'Site');
-  var brand = document.createElement('a');
-  brand.className = 'brand';
-  brand.href = root + 'index.html';
-  brand.textContent = 'Algo Stuff';
-  nav.appendChild(brand);
-  ITEMS.forEach(function (it) {
+  function navLink(className, href) {
     var a = document.createElement('a');
-    a.className = 'item' + (it.id === current ? ' current' : '');
-    a.href = root + it.href;
-    a.textContent = it.label;
+    a.className = className;
+    a.href = root + href;
     nav.appendChild(a);
+    return a;
+  }
+  navLink('brand', 'index.html').textContent = 'Algo Stuff';
+  ITEMS.forEach(function (it) {
+    var a = navLink(it.id + '-item' + (it.id === current ? ' current' : ''), it.href);
+    ['full', 'short'].forEach(function (size) {
+      var span = document.createElement('span');
+      span.className = size;
+      span.textContent = size === 'full' ? it.label : it.short;
+      a.appendChild(span);
+    });
   });
   body.insertBefore(nav, body.firstChild);
 
@@ -105,7 +113,10 @@
   var toc = document.getElementById('toc');
   if (toc) {
     toc.className = 'toc';
-    toc.appendChild(el('p', 'toc-title', 'Contents'));
+    var details = el('details');
+    // Collapsed on a phone, where the contents would otherwise fill the first screens.
+    details.open = window.innerWidth > 1000;
+    details.appendChild(el('summary', null, 'Contents'));
     var top = el('ol');
     var lastTop = null, sub = null;
     tocItems.forEach(function (it) {
@@ -120,19 +131,45 @@
         sub.appendChild(li);
       }
     });
-    toc.appendChild(top);
+    details.appendChild(top);
+    toc.appendChild(details);
 
     // highlight the section being read
     var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
     var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var activeIdx = null;
     var onScroll = function () {
       var idx = -1;
       heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 120) idx = i; });
+      if (idx === activeIdx) return;
+      activeIdx = idx;
       links.forEach(function (a, i) { a.classList.toggle('active', i === idx); });
+      // Keep the active link visible when the contents are longer than the window.
+      var a = links[idx];
+      if (!a || toc.scrollHeight <= toc.clientHeight) return;
+      var offset = a.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+      if (offset < 40 || offset > toc.clientHeight - 40) toc.scrollTop += offset - toc.clientHeight / 2;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
+
+  // a statement and its proof go side by side on wide screens (see .split in css/site.css)
+  Array.prototype.forEach.call(doc.querySelectorAll('.env + .proof'), function (proof) {
+    var env = proof.previousElementSibling;
+    var pair = el('div', 'split wide-right');
+    env.parentNode.insertBefore(pair, env);
+    env.classList.add('pin');
+    pair.appendChild(env);
+    pair.appendChild(proof);
+  });
+
+  // a wide table scrolls inside its own box instead of widening the page
+  Array.prototype.forEach.call(doc.querySelectorAll('table.data'), function (t) {
+    var box = el('div', 'table-scroll');
+    t.parentNode.insertBefore(box, t);
+    box.appendChild(t);
+  });
 
   // math
   function renderMath() {
@@ -144,6 +181,7 @@
         { left: '$', right: '$', display: false },
         { left: '\\(', right: '\\)', display: false }
       ],
+      fleqn: true, // displayed formulas start at the left, under their text
       throwOnError: false
     });
   }

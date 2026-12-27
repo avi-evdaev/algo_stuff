@@ -26,12 +26,13 @@
 <!-- ---------------------------------------------------------------------- -->
 <h3 id="sec-var">Variance rules</h3>
 
+<div class="split">
 <div class="env def" id="def-var">
 <p>$$\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big].$$</p>
 </div>
-
 <div class="env def" id="def-cov">
 <p>$$\operatorname{Cov}(X, Y) = \mathbb{E}\big[(X - \mathbb{E}[X])(Y - \mathbb{E}[Y])\big].$$</p>
+</div>
 </div>
 
 <div class="env rule" id="rule-var-formula">
@@ -39,7 +40,7 @@
 </div>
 <div class="proof">
 <p>Expand the square and use linearity of expectation ($\mu$ is a constant):</p>
-<p>$$\mathbb{E}[(X-\mu)^2] = \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2 = \mathbb{E}[X^2] - 2\mu^2 + \mu^2 = \mathbb{E}[X^2] - \mu^2.$$</p>
+<p>$$\begin{aligned}\mathbb{E}[(X-\mu)^2] &amp;= \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2 \\ &amp;= \mathbb{E}[X^2] - 2\mu^2 + \mu^2 \\ &amp;= \mathbb{E}[X^2] - \mu^2.\end{aligned}$$</p>
 </div>
 
 <div class="env rule" id="rule-var-affine">
@@ -47,7 +48,7 @@
 </div>
 <div class="proof">
 <p>The mean of $aX+b$ is $a\mu + b$, so</p>
-<p>$$\operatorname{Var}(aX+b) = \mathbb{E}\big[(aX + b - a\mu - b)^2\big] = \mathbb{E}\big[a^2 (X-\mu)^2\big] = a^2 \operatorname{Var}(X).$$</p>
+<p>$$\begin{aligned}\operatorname{Var}(aX+b) &amp;= \mathbb{E}\big[(aX + b - a\mu - b)^2\big] \\ &amp;= \mathbb{E}\big[a^2 (X-\mu)^2\big] = a^2 \operatorname{Var}(X).\end{aligned}$$</p>
 </div>
 
 <div class="env rule" id="rule-var-sum">
@@ -67,7 +68,7 @@
 <li><p><em>$\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$.</em> Independence gives $\Pr[X=x,\, Y=y] = \Pr[X=x]\Pr[Y=y]$, so the double sum splits into two separate sums:</p>
 <p>$$\begin{aligned}\mathbb{E}[XY] &amp;= \sum_{x}\sum_{y} xy \Pr[X=x,\, Y=y] \\ &amp;= \Big(\sum_{x} x\Pr[X=x]\Big)\Big(\sum_{y} y\Pr[Y=y]\Big) = \mathbb{E}[X]\,\mathbb{E}[Y].\end{aligned}$$</p></li>
 <li><p><em>Covariance formula.</em> With $\mu_X = \mathbb{E}[X]$, $\mu_Y = \mathbb{E}[Y]$ (constants), expand and use linearity:</p>
-<p>$$\operatorname{Cov}(X,Y) = \mathbb{E}[XY - \mu_Y X - \mu_X Y + \mu_X\mu_Y] = \mathbb{E}[XY] - \mu_X\mu_Y.$$</p></li>
+<p>$$\begin{aligned}\operatorname{Cov}(X,Y) &amp;= \mathbb{E}[XY - \mu_Y X - \mu_X Y + \mu_X\mu_Y] \\ &amp;= \mathbb{E}[XY] - \mu_X\mu_Y.\end{aligned}$$</p></li>
 <li><p>By (1), $\mathbb{E}[XY] = \mu_X\mu_Y$, so $\operatorname{Cov}(X,Y) = 0$.</p></li>
 </ol>
 </div>
@@ -101,14 +102,15 @@
 <!-- ---------------------------------------------------------------------- -->
 <h3 id="sec-indep">Pairwise independence and mutual independence</h3>
 
+<div class="split">
 <div class="env def" id="def-pairwise" data-title="pairwise independent">
 <p>$X_1, \dots, X_n$ are pairwise independent if for every $i \ne j$ and all values $a, b$:</p>
 <p>$$\Pr[X_i = a,\ X_j = b] = \Pr[X_i = a]\Pr[X_j = b].$$</p>
 </div>
-
 <div class="env def" id="def-mutual" data-title="mutually independent">
 <p>$X_1, \dots, X_n$ are mutually independent if for every subset $S \subseteq \{1,\dots,n\}$ and all values $a_i$:</p>
 <p>$$\Pr\Big[\bigcap_{i \in S} \{X_i = a_i\}\Big] = \prod_{i \in S} \Pr[X_i = a_i].$$</p>
+</div>
 </div>
 
 <p><strong>Relation.</strong> Mutual independence implies pairwise independence (take $|S| = 2$). The opposite direction is false.</p>
@@ -196,14 +198,16 @@
 
 <p><strong>Setting.</strong> $X_1, \dots, X_n$ are <em>mutually independent</em>, $X_i \in \{0,1\}$, $\Pr[X_i = 1] = p_i$. Let $X = \sum_i X_i$ and $\mu = \mathbb{E}[X] = \sum_i p_i$.</p>
 
+<div class="split wide-right">
+<div class="pin">
 <div class="env thm" id="thm-chernoff" data-title="Chernoff">
-<p>$$\text{(upper tail)} \qquad \Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2 \mu / (2+\delta)}, \qquad \delta \ge 0,$$</p>
-<p>$$\text{(lower tail)} \qquad \Pr[X \le (1-\delta)\mu] \le e^{-\delta^2 \mu / 2}, \qquad 0 &lt; \delta &lt; 1,$$</p>
-<p>$$\text{(two-sided)} \qquad \Pr[\,|X-\mu| \ge \delta\mu\,] \le 2e^{-\delta^2 \mu / 3}, \qquad 0 &lt; \delta &lt; 1.$$</p>
+<p>Upper tail: $$\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2 \mu / (2+\delta)}, \qquad \delta \ge 0,$$</p>
+<p>Lower tail: $$\Pr[X \le (1-\delta)\mu] \le e^{-\delta^2 \mu / 2}, \qquad 0 &lt; \delta &lt; 1,$$</p>
+<p>Two-sided: $$\Pr[\,|X-\mu| \ge \delta\mu\,] \le 2e^{-\delta^2 \mu / 3}, \qquad 0 &lt; \delta &lt; 1.$$</p>
 </div>
 
 <p>The bound is exponentially small in $\mu$, and so exponentially small in $n$ when $\mu$ grows with $n$.</p>
-
+</div>
 <div class="proof" data-of="the upper tail">
 <ol class="steps">
 <li><p><em>Exponentiate (why: to turn a sum into a product).</em> For any $s > 0$ the map $x \mapsto e^{sx}$ is increasing, and $e^{sX} \ge 0$, so by Markov:</p>
@@ -229,6 +233,7 @@
 <p>Hence $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/(2+\delta)}$.</p></li>
 </ol>
 </div>
+</div>
 
 <p><strong>Lower tail and two-sided bound.</strong> They are proved with the same idea: exponentiate, factor using mutual independence, bound each factor with $1+y \le e^y$, and choose $s$ to minimize the exponent. For the lower tail the exponent is $-sX$ with $s = -\ln(1-\delta)$. The two-sided bound follows from the union bound on the two tails.</p>
 
@@ -249,11 +254,16 @@
 
 <h3 id="sec-types">Types of probabilistic algorithms</h3>
 
+<div class="split">
+<div>
 <p><strong>Las Vegas.</strong> Always correct. The running time is a random variable, so we measure its expectation.</p>
 
 <p>Example: QuickSort with a random pivot sorts every input in expected time $O(n \log n)$.</p>
-
+</div>
+<div>
 <p><strong>Monte Carlo.</strong> The running time is always bounded. The answer may be wrong, with bounded probability.</p>
+</div>
+</div>
 
 <p><strong>Error types: decision problems only.</strong> A decision problem has two possible answers, True and False. The terms "one-sided" and "two-sided" error are defined only for such problems. For other problems (for example search problems, like "find the index of a cell holding $1$") we only say that the algorithm is correct with probability at least $p$.</p>
 
@@ -271,7 +281,7 @@
 <p>Each type can be converted into the other, under conditions.</p>
 
 <figure class="fig" id="fig-lv-mc">
-<img src="../assets/figures/fig-lv-mc.png" alt="Las Vegas to Monte Carlo and back">
+<img width="1920" height="1080" src="../assets/figures/fig-lv-mc.png" alt="Las Vegas to Monte Carlo and back">
 <figcaption>Las Vegas to Monte Carlo and back.</figcaption>
 </figure>
 
@@ -337,6 +347,8 @@
 
 <h3 id="sec-amp-cases">Which analysis to use: all cases</h3>
 
+<div class="split wide-right">
+<div>
 <p>Decide in this order. Exactly one case applies.</p>
 
 <ol>
@@ -344,13 +356,14 @@
 <li>(No checker.) Is the problem a decision problem, with answers True / False? If not: Case 4. If yes: go to step 3.</li>
 <li>(No checker, decision problem.) Is the error one-sided or two-sided? One-sided: Case 2. Two-sided: Case 3.</li>
 </ol>
-
+</div>
 <figure class="fig" id="fig-amp-cases">
-<img src="../assets/figures/fig-amp-cases.png" alt="Choosing the amplification analysis">
+<img width="1920" height="1080" src="../assets/figures/fig-amp-cases.png" alt="Choosing the amplification analysis">
 <figcaption>Choosing the amplification analysis.</figcaption>
 </figure>
+</div>
 
-<p>$t$ is the number of independent runs. Failure probability of the combined algorithm is in the third column.</p>
+<p>$t$ is the number of independent runs. Failure probability of the combined algorithm is in the fourth column.</p>
 
 <table class="data">
 <thead>
@@ -422,6 +435,7 @@
 
 <p><strong>Result.</strong> $t = O(\log(1/c))$, with the exact bound $(1-p)^t$. No Chebyshev or Chernoff is needed, and they would only give a worse bound here.</p>
 
+<div class="split">
 <div class="env ex" id="ex-case1" data-title="Case 1: find a cell holding 1">
 <p>An array has $n$ cells, at least half of them hold $1$. Goal: output the index of a cell holding $1$. The output is an index, not True / False, but we can check it: look at the cell.</p>
 <ul>
@@ -431,7 +445,6 @@
 <li>Expected number of runs until the first success: $1/p = 2$.</li>
 </ul>
 </div>
-
 <div class="env ex" id="ex-case2" data-title="Case 2: is the array all zeros?">
 <p>An array has $n$ cells. Promise: either all cells hold $0$, or at least half of them hold $1$. Question: are all cells $0$? (True = all zeros.)</p>
 <ul>
@@ -442,6 +455,7 @@
 <li>Method: look at up to $t = 20$ cells. At the first $1$, answer False. If all $20$ cells hold $0$, answer True.</li>
 <li>Failure: only if the correct answer is False and all $20$ runs say True: probability at most $(1/2)^{20} &lt; 10^{-6}$.</li>
 </ul>
+</div>
 </div>
 
 <h3 id="sec-amp-vote">Cases 3 and 4: majority vote</h3>
@@ -460,6 +474,8 @@
 
 <p>(With ties counted as wrong.)</p>
 
+<div class="split">
+<div>
 <p><strong>Option A: Chebyshev (weak law of large numbers).</strong> Needs only pairwise independence.</p>
 
 <ol class="steps">
@@ -489,7 +505,8 @@
 <p>The same computation in the language of the weak law: the average $X/t$ is within $\varepsilon$ of $p$ except with probability $\frac{p(1-p)}{\varepsilon^2 t}$.</p>
 
 <p><strong>Result.</strong> $t = O\!\big(\frac{1}{\varepsilon^2 c}\big)$. It is polynomial in $1/c$.</p>
-
+</div>
+<div>
 <p><strong>Option B: Chernoff.</strong> Needs mutual independence (which we have).</p>
 
 <ol class="steps">
@@ -503,7 +520,11 @@
 </ol>
 
 <p><strong>Result.</strong> $t = O\!\big(\frac{\ln(1/c)}{\varepsilon^2}\big)$. It is logarithmic in $1/c$.</p>
+</div>
+</div>
 
+<div class="split">
+<div>
 <p><strong>Numbers: error $1/3$ ($\varepsilon = 1/6$), target $c = 10^{-6}$.</strong></p>
 
 <table class="data">
@@ -515,7 +536,7 @@
 </table>
 
 <p>Chernoff is better by orders of magnitude when $c$ is small.</p>
-
+</div>
 <div class="env ex" id="ex-case3" data-title="Case 3: are most cells 1?">
 <p>An array has $n$ cells. Promise: the fraction of cells holding $1$ is either at least $2/3$ (correct answer True) or at most $1/3$ (correct answer False). Question: are most cells $1$?</p>
 <ul>
@@ -529,9 +550,10 @@
 </ul>
 <p>These are sufficient numbers of runs, not the smallest ones.</p>
 </div>
+</div>
 
 <figure class="fig" id="fig-amp-curves">
-<img src="../assets/figures/fig-amp-curves.png" alt="Failure probability against the number of runs">
+<img width="1920" height="1080" src="../assets/figures/fig-amp-curves.png" alt="Failure probability against the number of runs">
 <figcaption>Failure probability against the number of runs t, for per-run success probability 2/3 (Chebyshev and Chernoff) and 1/2 (geometric).</figcaption>
 </figure>
 
@@ -547,10 +569,12 @@
 
 <p>and if each run is good with probability $p = \frac12 + \varepsilon$, the Chernoff and Chebyshev bounds of Case 3 apply unchanged.</p>
 
+<div class="split wide-right">
+<div class="pin">
 <p><strong>4a: plurality vote.</strong> Good run: it returns the unique correct output $v$. Method: output the value that appears in more than $t/2$ runs.</p>
 
 <p>Why (*) holds: if more than $t/2$ runs return $v$, no other value can appear more than $t/2$ times, so the vote returns $v$. It does not matter what the wrong outputs are, even if they are all different.</p>
-
+</div>
 <div class="env ex" id="ex-case4a" data-title="4a: plurality">
 <p>Algorithm $A$ returns a set of vertices of a graph. Exactly one set $S^*$ is correct. Each run returns $S^*$ with probability $2/3$, and otherwise returns some other set, which may be different every time. There is no checker.</p>
 <p>How the bounds are applied, step by step:</p>
@@ -564,11 +588,14 @@
 </ol>
 <p>The algorithm never computes the $X_i$ and never needs to know $S^*$. The $X_i$ exist only in the analysis. The wrong sets $T_1, T_2$ play no role: we only count how often $S^*$ appears.</p>
 </div>
+</div>
 
+<div class="split wide-right">
+<div class="pin">
 <p><strong>4b: median.</strong> Good run: its output is within $\varepsilon$ of the true value $v$. Method: output the median of the $t$ outputs.</p>
 
 <p>Why (*) holds: suppose the median is not within $\varepsilon$ of $v$. Then it is above $v + \varepsilon$ or below $v - \varepsilon$. Say above (the other side is the same). At least half of the $t$ outputs are $\ge$ the median, so at least $t/2$ outputs are above $v + \varepsilon$, and so at least $t/2$ runs are bad. So if more than $t/2$ runs are good, the median is good.</p>
-
+</div>
 <div class="env ex" id="ex-case4b" data-title="4b: median">
 <p>An array has $n$ cells, a fraction $f$ of them hold $1$, and $f$ is unknown. Goal: output a number within $0.1$ of $f$.</p>
 <ol class="steps">
@@ -584,11 +611,15 @@
 </ol>
 <p>This task is only a toy to show the mechanics: here a single larger sample would also work.</p>
 </div>
+</div>
 
+<div class="split wide-right">
+<div class="pin">
 <p><strong>4c: no general method.</strong> Example: several different outputs are correct. Then correct runs return different values, no value appears in more than $t/2$ runs, and (*) fails. The same happens if no output has probability above $1/2$.</p>
-
+</div>
 <div class="env ex" id="ex-case4c" data-title="4c: several correct outputs">
 <p>Algorithm $A$ returns an independent set of a graph, and any maximum independent set is a correct output. A run is correct with probability $2/3$, and we assume there is no efficient checker. If the graph has many maximum independent sets, correct runs return different ones, so no set appears in more than $t/2$ runs, even if every run is correct. The plurality vote then has no reason to return a correct set, and the analysis with $X_i = 1$ &ldquo;run $i$ returned the correct set&rdquo; does not apply, because (*) does not hold.</p>
+</div>
 </div>
 
 <h3 id="sec-amp-summary">Summary: when to use each</h3>
@@ -618,7 +649,7 @@
 </div>
 
 <footer class="site-footer">
-  This webpage is constructed for myself during and for learning new topics. It may contain errors. Please send any error to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.
+  <p>I built this page for myself while learning new topics, so it may contain errors. If you find one, please send it to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.</p>
 </footer>
 
 <script src="../js/site.js"></script>

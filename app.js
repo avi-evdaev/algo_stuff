@@ -2,51 +2,20 @@
   'use strict';
   var C = window.CATALOG;
   var errors = [];
-  var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // Where each class's problem names are stacked in the diagram (viewBox 0 0 900 345).
-  // Geometry: NP ellipse and NP-hard ellipse overlap; the overlap is NP-complete.
-  // P sits inside NP and does not touch NP-hard (this assumes P != NP).
-  var ZONES = {
-    'P':                { x: 175, y: 114 },
-    'NP-intermediate':  { x: 170, y: 268 },
-    'NP-complete':      { x: 475, y: 110 },
-    'NP-hard':          { x: 755, y: 110 }
-  };
-  var ROW_HEIGHT = 21;
-  var MAX_SINGLE_COLUMN = 4;  // more problems than this in one zone: use two columns
-  var COLUMN_OFFSET = 60;     // horizontal distance of each column from the zone's center
+  // Places a problem can have in the diagram (its `complexityClass`). Their position is in style.css.
+  var ZONES = ['P', 'NP-intermediate', 'NP-complete', 'NP-hard'];
 
   // Tabs. Items without a `view` belong to the first tab ('classic').
   var DEFAULT_VIEW = 'classic';
   var activeViewId = DEFAULT_VIEW;
-  // The selected algorithm: an array with zero or one id (kept as an array so the rendering code stays simple).
-  var selectedAlgoIds = [];
-  var HINT = '<p class="hint">Click a column name for the exact problem definition, a row name for its definition ' +
-             '(where available), or click an algorithm inside a cell to see it. ' +
-             'Click the selected algorithm again to deselect it.</p>';
+  var openItemId = null;   // id of the problem / algorithm / model / class shown in the detail panel
+  var opener = null;       // element that opened the panel; it gets the keyboard focus back on close
+
   function viewOf(item) { return item.view || DEFAULT_VIEW; }
   function inView(list, viewId) { return list.filter(function (x) { return viewOf(x) === viewId; }); }
-  function currentView() {
-    return C.views.filter(function (v) { return v.id === activeViewId; })[0];
-  }
-
-  // Sequential load keeps data-file order (= row/column order) deterministic.
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = function () { reject(new Error('Failed to load ' + src)); };
-      document.head.appendChild(s);
-    });
-  }
-
-  function loadAll() {
-    return C.files.reduce(function (chain, file) {
-      return chain.then(function () { return loadScript(file); });
-    }, Promise.resolve());
-  }
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function currentView() { return byId(C.views, activeViewId); }
 
   function validate() {
     var rowIds = {}, problemIds = {}, algoIds = {};
@@ -64,8 +33,8 @@
       // Not fatal: the column still renders, it just is not drawn in the diagram.
       // Only the classic tab has the diagram.
       // complexityClass 'none' = deliberately not drawn (e.g. a randomized problem not known to be in P or NP).
-      if (viewOf(p) === 'classic' && p.complexityClass !== 'none' && !ZONES[p.complexityClass]) {
-        errors.push('Problem "' + p.id + '": complexityClass must be one of ' + Object.keys(ZONES).join(', ') +
+      if (viewOf(p) === 'classic' && p.complexityClass !== 'none' && ZONES.indexOf(p.complexityClass) < 0) {
+        errors.push('Problem "' + p.id + '": complexityClass must be one of ' + ZONES.join(', ') +
                     ' (got "' + p.complexityClass + '"); it is missing from the diagram');
       }
     });
@@ -107,6 +76,7 @@
         { left: '$$', right: '$$', display: true },
         { left: '$', right: '$', display: false }
       ],
+      fleqn: true,        // displayed formulas start at the left, as on the topic pages
       throwOnError: false // a bad formula shows in red instead of breaking the page
     });
   }
@@ -118,133 +88,14 @@
     return e;
   }
 
+  // The shown algorithms of one cell (models layout).
   function algosIn(problemId, rowId) {
-    return C.algorithms.filter(function (a) { return a.problem === problemId && a.row === rowId; });
-  }
-
-  function svgEl(tag, attrs, text) {
-    var e = document.createElementNS(SVG_NS, tag);
-    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
-
-  // A class name in the diagram opens that class's definition (data/classes.js).
-  function addClassLabel(svg, classId, x, y) {
-    var cls = C.classes.filter(function (c) { return c.id === classId; })[0];
-    var label = svgEl('text', { 'class': 'zone-label', x: x, y: y }, classId);
-    if (!cls) {
-      errors.push('No definition in data/classes.js for class "' + classId + '"');
-      showErrors();
-    } else {
-      label.setAttribute('class', 'zone-label clickable');
-      label.setAttribute('tabindex', 0);
-      label.setAttribute('role', 'button');
-      var open = function () {
-        showClass(cls);
-        document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      };
-      label.addEventListener('click', open);
-      label.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-      });
-    }
-    svg.appendChild(label);
-  }
-
-  function showClass(cls) {
-    clearSelection();
-    var d = document.getElementById('detail');
-    d.innerHTML = '';
-    d.appendChild(el('h2', null, cls.name));
-    var body = el('div');
-    body.innerHTML = cls.definition; // author-controlled content
-    d.appendChild(body);
-    renderMath(d);
-  }
-
-  function renderDiagram() {
-    var svg = document.getElementById('diagram');
-    svg.innerHTML = '';
-
-    // Drawn back to front; translucent fills make the overlap (NP-complete) visible.
-    svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-np',  cx: 330, cy: 180, rx: 300, ry: 150 }));
-    svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-nph', cx: 600, cy: 180, rx: 280, ry: 150 }));
-    svg.appendChild(svgEl('ellipse', { 'class': 'zone zone-p',   cx: 175, cy: 160, rx: 135, ry: 85 }));
-
-    addClassLabel(svg, 'NP', 330, 20);
-    addClassLabel(svg, 'NP-hard', 755, 38);
-    addClassLabel(svg, 'NP-complete', 475, 75);
-    addClassLabel(svg, 'P', 175, 98);
-
-    // A zone with many problems is laid out in two columns so the names stay inside the ellipse.
-    var drawn = inView(C.problems, 'classic').filter(function (p) { return ZONES[p.complexityClass]; });
-    var zoneCount = {};
-    drawn.forEach(function (p) { zoneCount[p.complexityClass] = (zoneCount[p.complexityClass] || 0) + 1; });
-    var nextRow = {};
-    drawn.forEach(function (p) {
-      var zone = ZONES[p.complexityClass];
-      var index = nextRow[p.complexityClass] || 0;
-      nextRow[p.complexityClass] = index + 1;
-      var total = zoneCount[p.complexityClass];
-      var twoColumns = total > MAX_SINGLE_COLUMN;
-      var rowsPerColumn = twoColumns ? Math.ceil(total / 2) : total;
-      var column = twoColumns ? Math.floor(index / rowsPerColumn) : 0;
-      var rowInColumn = twoColumns ? index % rowsPerColumn : index;
-      var x = zone.x + (twoColumns ? (column === 0 ? -COLUMN_OFFSET : COLUMN_OFFSET) : 0);
-
-      var label = svgEl('text', {
-        'class': 'dprob', x: x, y: zone.y + rowInColumn * ROW_HEIGHT,
-        tabindex: 0, role: 'button'
-      }, p.name);
-      var open = function () {
-        var th = document.querySelector('[data-problem="' + p.id + '"]'); // a column header, in either layout
-        showProblem(p, th);
-        // The detail panel sits beside the table, possibly below the fold.
-        document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      };
-      label.addEventListener('click', open);
-      label.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-      });
-      svg.appendChild(label);
-    });
-  }
-
-  // Opening a column / row / class definition replaces the panel, so the algorithm selection ends too.
-  function clearSelection() {
-    selectedAlgoIds = [];
-    document.querySelectorAll('.selected').forEach(function (n) { n.classList.remove('selected'); });
-    document.querySelectorAll('.chip[aria-pressed="true"]').forEach(function (n) { n.setAttribute('aria-pressed', 'false'); });
-  }
-
-  function showProblem(problem, th) {
-    clearSelection();
-    th.classList.add('selected');
-    var d = document.getElementById('detail');
-    d.innerHTML = '';
-    d.appendChild(el('h2', null, problem.name));
-    var body = el('div');
-    body.innerHTML = problem.definition; // author-controlled content
-    d.appendChild(body);
-    renderMath(d);
-  }
-
-  function showRow(row, th) {
-    clearSelection();
-    th.classList.add('selected');
-    var d = document.getElementById('detail');
-    d.innerHTML = '';
-    d.appendChild(el('h2', null, row.name || row.label.replace(/<[^>]*>/g, '')));
-    var body = el('div');
-    body.innerHTML = row.definition; // author-controlled content
-    d.appendChild(body);
-    renderMath(d);
+    return C.algorithms.filter(function (a) { return a.problem === problemId && a.row === rowId && isShown(a); });
   }
 
   // Each pseudocode line is a TeX math-mode string typeset by KaTeX on its own.
   // Indentation = leading spaces in the data file (4 spaces per level); an empty string is a blank line.
-  // Separate lines (not one big formula) so the algorithm keeps its line structure and wraps nowhere.
+  // Separate lines (not one big formula) so the algorithm keeps its line structure and never wraps.
   var SPACES_PER_LEVEL = 4;
   function renderPseudocode(lines) {
     var box = el('div', 'pseudocode');
@@ -273,9 +124,9 @@
     return box;
   }
 
-  // Shrinks each pseudocode box's font until its widest line fits the popup width.
+  // Shrinks each pseudocode box's font until its widest line fits the panel width.
   // KaTeX cannot wrap inside \text{...}, so scaling is the reliable way to show whole lines.
-  var MIN_PSEUDOCODE_SCALE = 0.6; // below this the text is unreadable; the box scrolls sideways instead
+  var MIN_PSEUDOCODE_SCALE = 0.75; // below this the text is hard to read; the box scrolls sideways instead
   function fitPseudocode(root) {
     root.querySelectorAll('.pseudocode').forEach(function (box) {
       var scale = 1;
@@ -295,128 +146,357 @@
     document.fonts.ready.then(function () { fitPseudocode(document.getElementById('detail')); });
   }
 
-  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
-
-  // The course an algorithm comes from; an algorithm without a `course` field is from course 1.
-  function courseOf(a) {
-    var id = a.course || 1;
-    return C.courses.filter(function (c) { return c.id === id; })[0];
+  function button(className, text, onClick) {
+    var b = el('button', className, text);
+    b.type = 'button';
+    b.addEventListener('click', function () { onClick(b); });
+    return b;
   }
+
+  // A button that opens a problem / model / class in the detail panel.
+  function openButton(className, item, text) {
+    return button(className, text || item.name, function (b) { toggleItem(item.id, b); });
+  }
+
+  // ---------- what to show (the "Choose what to show" panel) ----------
+
+  // Hidden ids are stored, not shown ones, so an algorithm added later appears without touching the settings.
+  var STORAGE_KEY = 'algo-tables-display';
+  var display = { hidden: [], diagram: true, conditions: true };
+
+  function loadDisplay() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      if (Array.isArray(saved.hidden)) display.hidden = saved.hidden;
+      if (saved.diagram === false) display.diagram = false;
+      if (saved.conditions === false) display.conditions = false;
+    } catch (err) { /* storage blocked or damaged: start with everything shown */ }
+  }
+  function saveDisplay() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(display)); } catch (err) { /* lasts until reload */ }
+  }
+
+  function isShown(a) { return display.hidden.indexOf(a.id) < 0; }
+  function setShown(algos, shown) {
+    var ids = algos.map(function (a) { return a.id; });
+    display.hidden = display.hidden.filter(function (id) { return ids.indexOf(id) < 0; });
+    if (!shown) display.hidden = display.hidden.concat(ids);
+  }
+
+  // A labeled checkbox. `sync` lists functions that set every checkbox from `display`.
+  function checkbox(className, text, sync, read, write) {
+    var label = el('label', className);
+    var input = el('input');
+    input.type = 'checkbox';
+    input.addEventListener('change', function () { write(input.checked); applyDisplay(sync); });
+    sync.push(function () { read(input); });
+    label.appendChild(input);
+    label.appendChild(el('span', null, text));
+    return label;
+  }
+
+  function applyDisplay(sync) {
+    saveDisplay();
+    sync.forEach(function (f) { f(); });
+    renderCurrentView();
+  }
+
+  function openChooser() {
+    closeDetail();
+    var view = currentView();
+    var sync = [];
+    var all = inView(C.algorithms, view.id);
+    var panel = document.getElementById('chooser');
+    panel.innerHTML = '';
+
+    var head = el('div', 'detail-head');
+    head.appendChild(el('h2', null, 'Choose what to show'));
+    head.appendChild(button('detail-close', 'Close', closeChooser));
+    panel.appendChild(head);
+
+    var body = el('div', 'detail-body');
+    if (view.showDiagram) {
+      body.appendChild(checkbox('choice', 'Complexity classes diagram', sync,
+        function (input) { input.checked = display.diagram; },
+        function (on) { display.diagram = on; }));
+    }
+    body.appendChild(checkbox('choice', 'Conditions under each algorithm', sync,
+      function (input) { input.checked = display.conditions; },
+      function (on) { display.conditions = on; }));
+
+    var actions = el('div', 'choice-actions');
+    actions.appendChild(button('detail-close', 'Select all', function () { setShown(all, true); applyDisplay(sync); }));
+    actions.appendChild(button('detail-close', 'Clear all', function () { setShown(all, false); applyDisplay(sync); }));
+    body.appendChild(actions);
+
+    inView(C.problems, view.id).forEach(function (p) {
+      var algos = sortedAlgos(p.id);
+      if (!algos.length) return;
+      var group = el('div', 'choice-group');
+      group.appendChild(checkbox('choice choice-problem', p.name, sync,
+        function (input) {
+          var shown = algos.filter(isShown).length;
+          input.checked = shown === algos.length;
+          input.indeterminate = shown > 0 && shown < algos.length;
+        },
+        function (on) { setShown(algos, on); }));
+      algos.forEach(function (a) {
+        group.appendChild(checkbox('choice', a.name, sync,
+          function (input) { input.checked = isShown(a); },
+          function (on) { setShown([a], on); }));
+      });
+      body.appendChild(group);
+    });
+    panel.appendChild(body);
+    sync.forEach(function (f) { f(); });
+    panel.hidden = false;
+    document.body.classList.add('choosing'); // the page makes room, so the table stays visible while choosing
+    panel.focus({ preventScroll: true });
+  }
+
+  function closeChooser() {
+    var panel = document.getElementById('chooser');
+    if (panel.hidden) return;
+    panel.hidden = true;
+    document.body.classList.remove('choosing');
+    var source = document.getElementById('choose');
+    if (source) source.focus({ preventScroll: true });
+  }
+
+  // ---------- detail panel ----------
+
+  // The data files write several titled remarks as one long string: "<b>Time.</b> ... <b>Probability.</b> ...".
+  // Each titled remark becomes its own paragraph. Only bold text that ends with a period is a title.
+  function appendRemarks(parent, html) {
+    html.split(/(?=<b>[^<]*\.<\/b>)/).forEach(function (part) {
+      if (!part.trim()) return;
+      var p = el('p');
+      p.innerHTML = part; // author-controlled content
+      parent.appendChild(p);
+    });
+  }
+
+  function conditionsLine(a) {
+    var line = el('span', 'conditions');
+    (a.constraints || []).forEach(function (c, i) {
+      if (i) line.appendChild(document.createTextNode('\u00a0\u00b7 '));
+      line.appendChild(el('span', c.indexOf('lower bound') === 0 ? 'lb' : null, c));
+    });
+    return line;
+  }
+
+  function courseOf(a) { return byId(C.courses, a.course || 1); } // no `course` field: course 1
   function courseDot(course) {
     var dot = el('span', 'course-dot');
     dot.style.background = course.color;
     dot.title = course.name;
     return dot;
   }
-  function viewConfig(viewId) { return C.views.filter(function (v) { return v.id === viewId; })[0]; }
 
-  function renderAlgoBox(a) {
-    var problem = byId(C.problems, a.problem), row = byId(C.rows, a.row);
-    var box = el('section', 'algo');
-    box.appendChild(el('h3', null, a.name));
-    var where = el('p', 'where'); // each algorithm says where it sits: the panel may mix several cells
-    where.innerHTML = problem.name + ' &middot; ' + row.label;
-    if (viewConfig(viewOf(a)).showCourse) {
-      var course = courseOf(a);
-      where.appendChild(courseDot(course));
-      where.appendChild(document.createTextNode(' ' + course.name));
+  function algorithmBody(a) {
+    var body = el('div');
+    var facts = el('dl', 'facts');
+    function fact(name, node) {
+      facts.appendChild(el('dt', null, name));
+      var dd = el('dd');
+      dd.appendChild(node);
+      facts.appendChild(dd);
     }
-    box.appendChild(where);
-    (a.constraints || []).forEach(function (c) {
-      box.appendChild(el('span', c.indexOf('lower bound') === 0 ? 'tag lb' : 'tag', c));
-    });
-    var cx = el('p');
-    cx.innerHTML = '<b>Complexity:</b> ' + a.complexity;
-    box.appendChild(cx);
-    if (a.summary) { var s = el('p'); s.innerHTML = a.summary; box.appendChild(s); }
-    if (a.pseudocode && a.pseudocode.length) box.appendChild(renderPseudocode(a.pseudocode));
-    if (a.notes) { var n = el('p'); n.innerHTML = a.notes; box.appendChild(n); }
-    return box;
-  }
-
-  // The panel shows the selected algorithm (at most one; see toggleAlgo).
-  function showSelection() {
-    var d = document.getElementById('detail');
-    if (!selectedAlgoIds.length) { d.innerHTML = HINT; return; }
-    d.innerHTML = '';
-    C.algorithms.filter(function (a) { return selectedAlgoIds.indexOf(a.id) >= 0; })
-      .forEach(function (a) { d.appendChild(renderAlgoBox(a)); });
-    renderMath(d);
-    fitPseudocode(d); // after renderMath: it must measure the final text
-  }
-
-  function markSelectedChips() {
-    document.querySelectorAll('.chip').forEach(function (chip) {
-      var on = selectedAlgoIds.indexOf(chip.getAttribute('data-algo')) >= 0;
-      chip.classList.toggle('selected', on);
-      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-
-  // Single selection: clicking an algorithm selects it and deselects the previous one;
-  // clicking the selected algorithm again deselects it. (Selection is per algorithm, not per cell.)
-  function toggleAlgo(id) {
-    // A column/row definition in the panel is being replaced, so drop its highlight.
-    document.querySelectorAll('.selected:not(.chip)').forEach(function (n) { n.classList.remove('selected'); });
-    selectedAlgoIds = selectedAlgoIds.indexOf(id) >= 0 ? [] : [id];
-    markSelectedChips();
-    showSelection();
-  }
-
-  // One clickable block for one algorithm. `complexityHtml`, when given, is shown on its first line.
-  function buildChip(a, view, complexityHtml) {
-    var chip = el('div', 'chip');
-    chip.setAttribute('data-algo', a.id);
-    chip.tabIndex = 0; // keyboard access
-    chip.setAttribute('role', 'button');
-    chip.setAttribute('aria-pressed', selectedAlgoIds.indexOf(a.id) >= 0 ? 'true' : 'false');
-    if (selectedAlgoIds.indexOf(a.id) >= 0) chip.classList.add('selected');
-    chip.addEventListener('click', function () { toggleAlgo(a.id); });
-    chip.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAlgo(a.id); }
-    });
-    if (view.showCourse) chip.appendChild(courseDot(courseOf(a))); // corner dot: visible without selecting
-    if (complexityHtml) {
-      var cx = el('span', 'cx');
-      cx.innerHTML = complexityHtml;
-      chip.appendChild(cx);
-      chip.appendChild(document.createElement('br'));
+    var complexity = el('span');
+    complexity.innerHTML = a.complexity;
+    fact('Complexity', complexity);
+    fact('Problem', openButton('linkbtn', byId(C.problems, a.problem)));
+    var row = byId(C.rows, a.row);
+    if (row.definition) fact('Model', openButton('linkbtn', row, row.label));
+    if (a.constraints && a.constraints.length) fact('Conditions', el('span', null, a.constraints.join(' \u00b7 ')));
+    if (byId(C.views, viewOf(a)).showCourse) {
+      var course = el('span', 'legend-item');
+      course.appendChild(courseDot(courseOf(a)));
+      course.appendChild(document.createTextNode(courseOf(a).name));
+      fact('Course', course);
     }
+    body.appendChild(facts);
+
+    if (a.summary) appendRemarks(body, a.summary);
+    if (a.pseudocode && a.pseudocode.length) {
+      body.appendChild(el('h3', null, 'Pseudocode'));
+      body.appendChild(renderPseudocode(a.pseudocode));
+    }
+    if (a.notes) {
+      body.appendChild(el('h3', null, 'Notes'));
+      appendRemarks(body, a.notes);
+    }
+    return body;
+  }
+
+  // A problem, a model or a complexity class: its definition, and for a problem also its algorithms.
+  function definitionBody(item) {
+    var body = el('div');
+    body.innerHTML = item.definition; // author-controlled content
+    var algos = sortedAlgos(item.id);
+    if (algos.length) {
+      body.appendChild(el('h3', null, 'Algorithms'));
+      var list = el('div', 'algo-list');
+      algos.forEach(function (a) { list.appendChild(buildChip(a)); });
+      body.appendChild(list);
+    }
+    return body;
+  }
+
+  function findItem(id) {
+    return byId(C.algorithms, id) || byId(C.problems, id) ||
+           byId(C.rows.filter(function (r) { return r.definition; }), id) || byId(C.classes, id);
+  }
+
+  // Remember the tab and the open item in the URL, so a reload or a link opens the same thing.
+  // Some browsers refuse history changes on file:// pages; then it just is not remembered.
+  function rememberInUrl() {
+    var hash = '#' + activeViewId + (openItemId ? '/' + openItemId : '');
+    try { history.replaceState(null, '', hash); } catch (err) { /* not remembered, harmless */ }
+  }
+
+  function markSelected() {
+    document.querySelectorAll('[data-item]').forEach(function (n) {
+      n.classList.toggle('selected', n.getAttribute('data-item') === openItemId);
+    });
+  }
+
+  function openItem(id) {
+    var item = findItem(id);
+    if (!item) return;
+    closeChooser();
+    openItemId = id;
+    var panel = document.getElementById('detail');
+    panel.innerHTML = '';
+    var head = el('div', 'detail-head');
+    head.appendChild(el('h2', null, item.name));
+    head.appendChild(button('detail-close', 'Close', closeDetail));
+    panel.appendChild(head);
+    var body = byId(C.algorithms, id) ? algorithmBody(item) : definitionBody(item);
+    body.className = 'detail-body';
+    panel.appendChild(body);
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    renderMath(body);
+    fitPseudocode(body); // after renderMath, and while visible: it measures the final text
+    markSelected();
+    rememberInUrl();
+    panel.focus({ preventScroll: true });
+  }
+
+  function closeDetail() {
+    if (!openItemId) return;
+    openItemId = null;
+    document.getElementById('detail').hidden = true;
+    markSelected();
+    rememberInUrl();
+    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
+  // Clicking the item that is already open closes it.
+  function toggleItem(id, source) {
+    if (openItemId === id) { closeDetail(); return; }
+    // A link inside the panel disappears with the panel's content, so it cannot get the focus back.
+    if (!document.getElementById('detail').contains(source)) opener = source;
+    openItem(id);
+  }
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDetail(); closeChooser(); } });
+  // A click on an empty part of the page closes the panel. composedPath() is the path at click time:
+  // a button inside the panel may already be gone from the document when this runs.
+  document.addEventListener('click', function (e) {
+    var onControl = e.composedPath().some(function (n) {
+      return n.id === 'detail' || n.tagName === 'BUTTON' || n.tagName === 'A';
+    });
+    if (!onControl) closeDetail();
+  });
+
+  // ---------- diagram ----------
+  function renderDiagram() {
+    var box = document.getElementById('diagram');
+    box.innerHTML = '';
+    var classic = inView(C.problems, 'classic');
+    function problemsOf(classId) { return classic.filter(function (p) { return p.complexityClass === classId; }); }
+
+    function label(classId, className) {
+      var cls = byId(C.classes, classId);
+      if (cls) return openButton('zone-label ' + className, cls);
+      return el('span', 'zone-label ' + className, classId); // no definition in data/classes.js: plain text
+    }
+    function fill(zone, classId, className) {
+      zone.appendChild(label(classId, className));
+      var list = el('div', 'zone-problems');
+      problemsOf(classId).forEach(function (p) { list.appendChild(openButton('dprob', p)); });
+      zone.appendChild(list);
+      box.appendChild(zone);
+    }
+
+    // The two outlines first, so that everything else is drawn on top of them.
+    box.appendChild(el('div', 'zone zone-np'));
+    box.appendChild(el('div', 'zone zone-nph'));
+    var np = el('div', 'zone-text at-np');
+    np.appendChild(label('NP', 'label-np'));
+    box.appendChild(np);
+    fill(el('div', 'zone zone-p'), 'P', 'label-p');
+    var hasIntermediate = problemsOf('NP-intermediate').length > 0;
+    box.classList.toggle('has-intermediate', hasIntermediate);
+    if (hasIntermediate) fill(el('div', 'zone-text at-npi'), 'NP-intermediate', '');
+    fill(el('div', 'zone-text at-npc'), 'NP-complete', 'label-npc');
+    fill(el('div', 'zone-text at-nph'), 'NP-hard', 'label-nph');
+
+    // Problems that are deliberately not drawn are named under the diagram, so they do not seem forgotten.
+    var note = document.getElementById('diagram-note');
+    problemsOf('none').forEach(function (p) {
+      note.appendChild(document.createTextNode(' Not placed: '));
+      note.appendChild(openButton('dprob', p));
+      note.appendChild(document.createTextNode('.'));
+    });
+  }
+
+  // ---------- table ----------
+
+  // The algorithms of a problem, best complexity first. The order is the order of the rows in the data
+  // (data/rows.js), one hand-chosen order for all complexities (bounds in n and m are not always comparable);
+  // equal rows keep the data-file order.
+  function sortedAlgos(problemId) {
+    var rank = {};
+    C.rows.forEach(function (r, i) { rank[r.id] = i; });
+    return C.algorithms
+      .filter(function (a) { return a.problem === problemId; })
+      .map(function (a, position) { return { a: a, position: position }; })
+      .sort(function (x, y) { return (rank[x.a.row] - rank[y.a.row]) || (x.position - y.position); })
+      .map(function (item) { return item.a; });
+  }
+
+  // One clickable block for one algorithm.
+  function buildChip(a) {
+    var view = byId(C.views, viewOf(a));
+    var chip = button('chip', undefined, function (b) { toggleItem(a.id, b); });
+    chip.setAttribute('data-item', a.id);
+    if (view.showCourse) chip.appendChild(courseDot(courseOf(a)));
+    var cx = el('span', 'cx');
+    // Columns layout: the short row label. Models layout: the row is a model, so the algorithm's own bound.
+    cx.innerHTML = view.layout === 'columns' ? byId(C.rows, a.row).label : a.complexity;
+    chip.appendChild(cx);
     chip.appendChild(el('span', 'name', a.name));
-    chip.appendChild(document.createElement('br'));
-    (a.constraints || []).forEach(function (c) {
-      chip.appendChild(el('span', c.indexOf('lower bound') === 0 ? 'tag lb' : 'tag', c));
-    });
+    chip.appendChild(conditionsLine(a));
     return chip;
   }
 
-  // "columns" layout: every problem is its own column with its own number of cells (no shared rows, no empty cells).
-  // The cells of a column are ordered by complexity, best first, so the worst complexity is at the bottom.
-  // The order is the order of the rows in the data (data/rows.js), which is one hand-chosen order for all
-  // complexities (asymptotic bounds in n and m are not always comparable); equal rows keep the data-file order.
+  // "columns" layout: every problem is its own box with its own number of cells (no shared rows, no empty cells).
   function renderColumns(view) {
     var box = document.getElementById('columns');
     box.innerHTML = '';
-    var rows = inView(C.rows, view.id);
-    var rank = {};
-    rows.forEach(function (r, i) { rank[r.id] = i; });
     inView(C.problems, view.id).forEach(function (p) {
-      var col = el('div', 'column');
+      var algos = sortedAlgos(p.id).filter(isShown);
+      if (!algos.length) return; // everything in it was hidden by the user
+      var col = el('section', 'column');
       var head = el('div', 'column-head');
-      head.setAttribute('data-problem', p.id);
-      var btn = el('button', null, p.name);
-      btn.type = 'button';
-      btn.addEventListener('click', function () { showProblem(p, head); });
-      head.appendChild(btn);
+      head.setAttribute('data-item', p.id);
+      head.appendChild(openButton(null, p));
       col.appendChild(head);
-
-      C.algorithms
-        .filter(function (a) { return a.problem === p.id; })
-        .map(function (a, position) { return { a: a, position: position }; })
-        .sort(function (x, y) { return (rank[x.a.row] - rank[y.a.row]) || (x.position - y.position); })
-        .forEach(function (item) {
-          col.appendChild(buildChip(item.a, view, byId(rows, item.a.row).label));
-        });
+      algos.forEach(function (a) { col.appendChild(buildChip(a)); });
       box.appendChild(col);
     });
     renderMath(box);
@@ -425,25 +505,26 @@
   function renderTable() {
     var view = currentView();
     var isColumns = view.layout === 'columns';
-    document.getElementById('table').hidden = isColumns;
-    document.getElementById('columns').hidden = !isColumns;
+    var all = inView(C.algorithms, view.id);
+    var shown = all.filter(isShown);
+    document.getElementById('table').hidden = isColumns || !shown.length;
+    document.getElementById('columns').hidden = !isColumns || !shown.length;
+    document.getElementById('nothing').hidden = shown.length > 0;
+    document.getElementById('table-wrap').classList.toggle('no-conditions', !display.conditions);
     if (isColumns) { renderColumns(view); return; }
 
-    var problems = inView(C.problems, view.id);
-    var rows = inView(C.rows, view.id);
+    var problems = inView(C.problems, view.id).filter(function (p) { return sortedAlgos(p.id).some(isShown); });
     var table = document.getElementById('table');
     table.innerHTML = '';
-    table.className = 'view-' + view.id; // lets the stylesheet style one tab differently
+    table.style.setProperty('--problems', problems.length); // the stylesheet derives the minimum width from it
 
     var head = el('tr');
-    head.appendChild(el('th', 'corner', view.rowsTitle + ' \\ Problem'));
+    head.appendChild(el('th', 'corner', view.rowsTitle));
     problems.forEach(function (p) {
       var th = el('th', 'problem');
-      th.setAttribute('data-problem', p.id);
-      var btn = el('button', null, p.name);
-      btn.type = 'button';
-      btn.addEventListener('click', function () { showProblem(p, th); });
-      th.appendChild(btn);
+      th.scope = 'col';
+      th.setAttribute('data-item', p.id);
+      th.appendChild(openButton(null, p));
       head.appendChild(th);
     });
     var thead = el('thead');
@@ -451,31 +532,26 @@
     table.appendChild(thead);
 
     var tbody = el('tbody');
-    rows.forEach(function (row) {
+    inView(C.rows, view.id).forEach(function (row) {
       var hasAny = problems.some(function (p) { return algosIn(p.id, row.id).length > 0; });
-      if (!hasAny && !row.alwaysShow) return;
+      // alwaysShow keeps a model without entries, but not while the user is choosing what to see.
+      if (!hasAny && (!row.alwaysShow || shown.length < all.length)) return;
 
       var tr = el('tr');
       var rh = el('th');
-      rh.innerHTML = row.label;
+      rh.scope = 'row';
       if (row.definition) { // e.g. a distributed model: clicking its name shows its definition
-        rh.className = 'clickable';
-        rh.tabIndex = 0;
-        rh.setAttribute('role', 'button');
-        var openRow = function () { showRow(row, rh); };
-        rh.addEventListener('click', openRow);
-        rh.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(); }
-        });
+        rh.setAttribute('data-item', row.id);
+        rh.appendChild(openButton(null, row, row.label));
+      } else {
+        rh.innerHTML = row.label;
       }
       tr.appendChild(rh);
 
       problems.forEach(function (p) {
         var algos = algosIn(p.id, row.id);
         var td = el('td', algos.length ? 'filled' : 'empty');
-        algos.forEach(function (a) {
-          td.appendChild(buildChip(a, view, view.cellShowsComplexity ? a.complexity : null));
-        });
+        algos.forEach(function (a) { td.appendChild(buildChip(a)); });
         tr.appendChild(td);
       });
       tbody.appendChild(tr);
@@ -484,60 +560,81 @@
     renderMath(table);
   }
 
-  // "red = Algorithms 1, blue = Algorithms 2": the meaning of the corner dots, shown above the table.
+  // The line above the table: how to read this tab, and what the course dots mean, and the chooser button.
   function renderLegend(view) {
     var legend = document.getElementById('legend');
     legend.innerHTML = '';
-    legend.hidden = !view.showCourse;
-    if (!view.showCourse) return;
-    legend.appendChild(el('strong', null, 'Course:'));
+    legend.appendChild(el('span', null, view.hint));
+    var side = el('span', 'legend-side');
+    legend.appendChild(side);
+    if (view.showCourse) side.appendChild(courseLegend());
+    var all = inView(C.algorithms, view.id);
+    var choose = button('detail-close', 'Choose what to show (' + all.filter(isShown).length + ' of ' + all.length + ')', openChooser);
+    choose.id = 'choose';
+    side.appendChild(choose);
+  }
+
+  function courseLegend() {
+    var courses = el('span', 'legend-courses');
     C.courses.forEach(function (course) {
       var item = el('span', 'legend-item');
       item.appendChild(courseDot(course));
       item.appendChild(document.createTextNode(course.name));
-      legend.appendChild(item);
+      courses.appendChild(item);
     });
+    return courses;
+  }
+
+  function renderCurrentView() {
+    var view = currentView();
+    document.getElementById('diagram-wrap').hidden = !view.showDiagram || !display.diagram;
+    renderLegend(view);
+    renderTable();
+    markSelected();
   }
 
   function setView(viewId) {
+    closeDetail();
+    closeChooser();
     activeViewId = viewId;
-    var view = currentView();
     document.querySelectorAll('#tabs .tab').forEach(function (b) {
       var isActive = b.getAttribute('data-view') === viewId;
       b.classList.toggle('active', isActive);
       b.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
-    document.getElementById('diagram-wrap').hidden = !view.showDiagram;
-    renderLegend(view);
-    selectedAlgoIds = [];
-    document.getElementById('detail').innerHTML = HINT;
-    // Remember the tab in the URL so a reload (or a shared link) opens the same tab.
-    // Some browsers refuse history changes on file:// pages; the tab then just is not remembered.
-    try { history.replaceState(null, '', '#' + viewId); } catch (err) { /* not remembered, harmless */ }
-    renderTable();
+    renderCurrentView();
+    rememberInUrl();
   }
 
   function renderTabs() {
     var nav = document.getElementById('tabs');
     nav.innerHTML = '';
     C.views.forEach(function (v) {
-      var b = el('button', 'tab', v.name);
-      b.type = 'button';
+      var b = button('tab', v.name, function () { setView(v.id); });
       b.setAttribute('role', 'tab');
       b.setAttribute('data-view', v.id);
-      b.addEventListener('click', function () { setView(v.id); });
       nav.appendChild(b);
     });
   }
 
-  loadAll().then(function () {
+  // The URL hash is '#<tab>' or '#<tab>/<item>'.
+  function openFromUrl() {
+    var parts = location.hash.replace('#', '').split('/');
+    setView(byId(C.views, parts[0]) ? parts[0] : DEFAULT_VIEW);
+    if (!parts[1]) return;
+    openItem(decodeURIComponent(parts[1]));
+    var source = document.querySelector('main .selected');
+    if (source) source.scrollIntoView({ behavior: 'instant', block: 'center' });
+  }
+
+  C.load(C.files).then(function () {
     validate();
     showErrors();
+    loadDisplay();
     renderDiagram();
-    renderMath(document.getElementById('reference')); // the definitions under the table are static HTML with math
     renderTabs();
-    var fromHash = location.hash.replace('#', '');
-    setView(C.views.some(function (v) { return v.id === fromHash; }) ? fromHash : DEFAULT_VIEW);
+    openFromUrl();
+    window.addEventListener('hashchange', openFromUrl);
   }).catch(function (err) {
     errors.push(err.message);
     showErrors();

@@ -5,20 +5,38 @@ window.CATALOG = {
   // Tabs at the top of the page. Rows, problems and algorithms carry `view: '<id>'`
   // (default 'classic') and appear only on that tab.
   views: [
+    // hint: the line above the table.
     // showCourse: every algorithm gets a colored dot for the course it comes from, and a legend is shown.
     // layout 'columns': each problem is a column with its own cells, sorted by complexity (best first, worst last).
-    { id: 'classic',     name: 'Classic model',     rowsTitle: 'Complexity', showDiagram: true,  cellShowsComplexity: true,  showCourse: true, layout: 'columns' },
-    // Distributed: rows are models, so the complexity itself must be visible in the cell.
-    { id: 'distributed', name: 'Distributed model', rowsTitle: 'Model',      showDiagram: false, cellShowsComplexity: true,  showCourse: false }
+    { id: 'classic',     name: 'Classic model',     rowsTitle: 'Complexity', showDiagram: true,  showCourse: true, layout: 'columns',
+      hint: 'Within each problem, algorithms are ordered by running time, best first. Click a problem or an algorithm for details.' },
+    // Distributed: rows are models, so each cell shows the algorithm's own complexity.
+    { id: 'distributed', name: 'Distributed model', rowsTitle: 'Model',      showDiagram: false, showCourse: false,
+      hint: 'Click a model, a problem or an algorithm for details. A gray cell has nothing to show.' }
   ],
   // An algorithm's `course` field is one of these ids (default 1).
   courses: [
-    { id: 1, name: 'Algorithms 1', color: '#fc6255' },   // red
-    { id: 2, name: 'Algorithms 2', color: '#58c4dd' }    // blue
+    { id: 1, name: 'Algorithms 1', color: '#c0341d' },   // red
+    { id: 2, name: 'Algorithms 2', color: '#1558a8' }    // blue
   ],
   files: [],      // set by manifest.js: data files to load, in order
   classes: [],    // { id, name, definition }   complexity-class definitions (P, NP, NP-hard, NP-complete)
   rows: [],       // { id, view, label, name?, definition?, alwaysShow? }   order here = row order in the table
   problems: [],   // { id, view, name, definition }   order here = column order in the table
   algorithms: []  // { id, view, problem, row, name, constraints, complexity, summary, pseudocode, notes }
+};
+
+// Loads data files one after the other: this keeps the order of the files (= row / column order) deterministic.
+CATALOG.load = function (files) {
+  return files.reduce(function (chain, src) {
+    return chain.then(function () {
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error('Failed to load ' + src)); };
+        document.head.appendChild(s);
+      });
+    });
+  }, Promise.resolve());
 };

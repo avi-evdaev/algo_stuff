@@ -8,28 +8,41 @@
 </head>
 <body data-root="" data-page="home">
 
-<main class="page home">
-  <h1>Useful stuff for <span class="hl">CS Master Student</span></h1>
+<main class="page">
+  <h1>Useful stuff for CS master's students</h1>
   <p class="lead">Algorithm tables, and short notes on the background behind them.</p>
 
-  <div class="cards">
-    <a class="card" href="tables.html">
-      <h2>Algorithm Tables</h2>
-      <p>Algorithms for classic graph problems, by running time, in the classic model and in the distributed setting.</p>
-      <span class="go">open tables &rarr;</span>
-    </a>
-    <a class="card c-teal" href="background.html">
-      <h2>Algorithms &amp; Background</h2>
-      <p>Useful topics in algorithms: running-time definitions, probability tools, and amplification of randomized algorithms.</p>
-      <span class="go">open topics &rarr;</span>
-    </a>
+  <div class="index">
+    <section>
+      <h2><a href="tables.html#classic">Classic model</a></h2>
+      <p>Algorithms for classic graph problems, ordered by running time.</p>
+      <ul class="linklist pairs" id="problems-classic"></ul>
+    </section>
+    <section>
+      <h2><a href="tables.html#distributed">Distributed model</a></h2>
+      <p>Algorithms and lower bounds in LOCAL, CONGEST, Congested Clique and the asynchronous model.</p>
+      <ul class="linklist pairs" id="problems-distributed"></ul>
+    </section>
+    <section>
+      <h2><a href="background.html">Algorithms &amp; Background</a></h2>
+      <p>Useful topics in algorithms, one page each.</p>
+      <ul class="linklist">
+        <li><a href="topics/running-time.html">Running-time definitions
+          <span class="note">Input size, weakly polynomial, strongly polynomial and pseudo-polynomial algorithms, and asymptotic notation.</span></a></li>
+        <li><a href="topics/amplification.html">Probabilistic algorithms and amplification
+          <span class="note">Markov, Chebyshev and Chernoff, Las Vegas and Monte Carlo algorithms, and how many repetitions make the error small.</span></a></li>
+      </ul>
+    </section>
   </div>
 </main>
 
 <footer class="site-footer">
-  <p class="disclaimer"><b>Disclaimer.</b> This webpage is constructed for myself during and for learning new topics. Since the nature of the document it may contain errors, so please be advised. Any error that you may find will be at most help &mdash; please send them to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.</p>
+  <p>I built this page for myself while learning new topics, so it may contain errors. If you find one, please send it to <a href="mailto:avi.evdaev@gmail.com">avi.evdaev@gmail.com</a>.</p>
 </footer>
 
 <script src="js/site.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/manifest.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
