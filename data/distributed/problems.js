@@ -80,6 +80,7 @@ CATALOG.problems.push(
   },
   {
     id: 'd-coloring', view: 'distributed', name: 'Coloring',
+    alsoIncluded: true, // the LOCAL cell has its own algorithm, but most of the LOCAL algorithms are listed in CONGEST
     complexityClass: 'NP-complete', // the decision version; this also draws it in the diagram of the classic tab
     definition: String.raw`
 <p><b>$c$-Coloring</b></p>

@@ -86,6 +86,8 @@ main { flex: 1; padding: 0 var(--gutter) 2.5rem; }
 #table tbody th { background: var(--bg); }
 #table td.empty { background: var(--soft); }
 #table td.same-as { padding: 0.65rem 0.7rem; color: var(--muted); }
+.also-included { padding: 0.65rem 0.7rem; color: var(--muted); }
+.chip + .also-included { border-top: 1px solid var(--line); }
 #table .chip { padding: 0.65rem 0.7rem; }
 #table .chip + .chip { border-top: 1px solid var(--line); }
 #table th.problem button { padding-inline: 0.7rem; }

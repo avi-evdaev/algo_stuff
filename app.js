@@ -557,14 +557,18 @@
     renderMath(box);
   }
 
-  // True if this model has no algorithm of its own for the problem, but the model it includes has one.
+  // True if the model that this one includes has an algorithm for the problem.
   // A lower bound does not count: it holds only in the weaker model.
-  function comesFromIncluded(problem, row) {
-    if (!row.includes) return false;
-    var hasOwn = C.algorithms.some(function (a) { return a.problem === problem.id && a.row === row.id; });
-    return !hasOwn && algosIn(problem.id, row.includes).some(function (a) {
+  function includedHas(problem, row) {
+    return !!row.includes && algosIn(problem.id, row.includes).some(function (a) {
       return !(a.constraints || []).some(isLowerBound);
     });
+  }
+
+  // True if, in addition, this model has no algorithm of its own for the problem.
+  function comesFromIncluded(problem, row) {
+    var hasOwn = C.algorithms.some(function (a) { return a.problem === problem.id && a.row === row.id; });
+    return !hasOwn && includedHas(problem, row);
   }
 
   function renderTable() {
@@ -622,6 +626,9 @@
         if (comesFromIncluded(p, row)) {
           td.className = 'filled same-as';
           td.textContent = 'same as ' + byId(C.rows, row.includes).label;
+        } else if (p.alsoIncluded && includedHas(p, row)) {
+          td.className = 'filled';
+          td.appendChild(el('div', 'also-included', 'and everything in ' + byId(C.rows, row.includes).label));
         }
         tr.appendChild(td);
       });
