@@ -77,5 +77,17 @@ CATALOG.problems.push(
 <p><b>Output.</b> Every message reaches its destination.</p>
 <p><b>The instance used in the recitation.</b> For $i \in [n]$, node $v_i$ has $n$ messages for $v_{i+1}$ and none for anyone else.</p>
 `
+  },
+  {
+    id: 'd-coloring', view: 'distributed', name: 'Coloring',
+    complexityClass: 'NP-complete', // the decision version; this also draws it in the diagram of the classic tab
+    definition: String.raw`
+<p><b>$c$-Coloring</b></p>
+<p><b>Input.</b> An undirected graph $G = (V, E)$ with maximum degree $\Delta$, and a number of colors $c$.</p>
+<p><b>Output.</b> Every node $v$ outputs a color $\varphi(v) \in \{1, \dots, c\}$, such that $\varphi(u) \ne \varphi(v)$ for every edge $\{u, v\} \in E$.</p>
+<p><b>Chromatic number.</b> $\chi(G)$ is the smallest $c$ for which $G$ has a $c$-coloring.</p>
+<p><b>Complexity class.</b> The decision version ("does $G$ have a $c$-coloring?") is NP-complete. Finding $\chi(G)$, or a coloring with $\chi(G)$ colors, is NP-hard.</p>
+<p><b>$\Delta + 1$ colors are always enough.</b> Color the nodes one after the other. A node has at most $\Delta$ neighbors, so one of the $\Delta + 1$ colors is free. This is why the distributed algorithms use $\Delta + 1$ colors or more, and not $\chi(G)$.</p>
+`
   }
 );

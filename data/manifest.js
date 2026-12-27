@@ -58,6 +58,7 @@ CATALOG.files = [
   'data/distributed/algorithms/mst.js',
   'data/distributed/algorithms/diameter.js',
   'data/distributed/algorithms/routing.js',
+  'data/distributed/algorithms/coloring.js',
 
   // Stochastic Distributed tab
   'data/stochastic-distributed/rows.js',

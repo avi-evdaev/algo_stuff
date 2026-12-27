@@ -31,9 +31,9 @@
       if (!viewIds[viewOf(p)]) errors.push('Problem "' + p.id + '": unknown view "' + p.view + '"');
       problemIds[p.id] = p;
       // Not fatal: the column still renders, it just is not drawn in the diagram.
-      // Only the classic tab has the diagram.
+      // Only the classic tab has the diagram. A problem of another tab is drawn in it if it has a complexityClass.
       // complexityClass 'none' = deliberately not drawn (e.g. a randomized problem not known to be in P or NP).
-      if (viewOf(p) === 'classic' && p.complexityClass !== 'none' && ZONES.indexOf(p.complexityClass) < 0) {
+      if ((viewOf(p) === 'classic' || p.complexityClass) && p.complexityClass !== 'none' && ZONES.indexOf(p.complexityClass) < 0) {
         errors.push('Problem "' + p.id + '": complexityClass must be one of ' + ZONES.join(', ') +
                     ' (got "' + p.complexityClass + '"); it is missing from the diagram');
       }
@@ -453,8 +453,7 @@
   function renderDiagram() {
     var box = document.getElementById('diagram');
     box.innerHTML = '';
-    var classic = inView(C.problems, 'classic');
-    function problemsOf(classId) { return classic.filter(function (p) { return p.complexityClass === classId; }); }
+    function problemsOf(classId) { return C.problems.filter(function (p) { return p.complexityClass === classId; }); }
 
     function label(classId, className) {
       var cls = byId(C.classes, classId);
