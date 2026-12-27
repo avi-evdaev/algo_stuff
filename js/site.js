@@ -24,9 +24,10 @@
   // ---------- 1. navigation ----------
   // `short` is shown instead of `label` on a phone.
   var ITEMS = [
-    { id: 'home',       label: 'Home',                    short: 'Home',       href: 'index.html' },
-    { id: 'tables',     label: 'Algorithm Tables',        short: 'Tables',     href: 'tables.html' },
-    { id: 'background', label: 'Toolkit', short: 'Toolkit', href: 'background.html' }
+    { id: 'home',       label: 'Home',             short: 'Home',    href: 'index.html' },
+    { id: 'tables',     label: 'Models',           short: 'Models',  href: 'tables.html' },
+    { id: 'background', label: 'Toolkit',          short: 'Toolkit', href: 'background.html' },
+    { id: 'sources',    label: 'Learning sources', short: 'Sources', href: 'sources.html' }
   ];
   var current = body.getAttribute('data-page');
   var nav = document.createElement('nav');

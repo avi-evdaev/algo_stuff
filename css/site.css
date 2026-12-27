@@ -1,43 +1,31 @@
-/* Algo Stuff: shared theme. White page, black text, one gutter.
+/* Algo Stuff: shared theme. White page, black text, gray lines, one gutter.
    Every page uses the full window width; nav, titles, tabs and content all start at the same
    x position because they all use --gutter. tables.html adds style.css on top of this file. */
-
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap");
-
-/* Titles use the LaTeX font. This is the file KaTeX already loads for bold math, so it adds no new dependency. */
-@font-face {
-  font-family: "Computer Modern Bold"; font-weight: 700; font-display: swap;
-  src: url("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Bold.woff2") format("woff2");
-}
 
 :root {
   color-scheme: light;
 
   --bg: #ffffff;
-  --ink: #111111;
-  --ink-2: #3d3d3d;
-  --muted: #666666;
-  --line: #dcdcdc;
-  --soft: #f5f5f5;      /* quiet fill: statements, hovered items */
-  --blue: #1558a8;      /* links, selection */
-  --blue-soft: #e9f1fb;
+  --ink: #000000;
+  --ink-2: #333336;
+  --muted: #6e6e73;
+  --line: #d2d2d7;
+  --soft: #f5f5f7;      /* quiet fill: table heads, hovered and selected items */
+  --soft-2: #e8e8ed;    /* the same, on top of --soft */
   --red: #c0341d;
-  --green: #2b7a3d;
-  --purple: #6b3fa0;
 
-  /* Meaning of colors in the notes (site-wide): blue = theorem (also lemma, claim, rule), green = proof,
-     orange = definition, red = note, yellow = title.
+  /* The interface is black, white and gray. Color only marks the boxes in the notes: blue = theorem (also lemma, claim, rule), green = proof,
+     orange = definition, red = note.
      *-line: the exact manim color (manimlib/default_config.yml), for borders and rules.
      *-text: the same hue made darker, because the manim colors are too light to read on white. */
   --thm-line: #58c4dd;    --thm-text: #14708a;    --thm-fill: #f1f9fc;    /* BLUE_C */
   --proof-line: #83c167;  --proof-text: #3f7a28;  --proof-fill: #f6fbf3;  /* GREEN_C */
   --def-line: #ff862f;    --def-text: #b84f00;    --def-fill: #fff7f0;    /* ORANGE */
   --note-line: #fc6255;   --note-text: #c9252b;   --note-fill: #fff5f4;   /* RED_C */
-  --title-line: #f4d345;  --title-text: #e5a500;  --title-fill: #fffae3;  /* YELLOW_D */
 
-  --font-title: "Computer Modern Bold", "Source Serif 4", Georgia, serif;
-  --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
-  --font-text: "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* San Francisco, the font of apple.com. Apple does not license it as a web font, so it comes from the
+     system: Apple devices have it, other systems get Helvetica Neue or Arial. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
   --gutter: clamp(1rem, 2.4vw, 3rem);
@@ -51,15 +39,15 @@ html { font-size: clamp(16px, 11px + 0.35vw, 22px); scroll-padding-top: calc(var
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   background: var(--bg); color: var(--ink);
-  font-family: var(--font-text); font-size: 1.0625rem; line-height: 1.6;
+  font-family: var(--font); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 700; line-height: 1.2; text-wrap: balance; color: var(--title-text); }
-h1 { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); margin: 0; }
-a { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); margin: 0; letter-spacing: -0.022em; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
-::selection { background: #cfe2f8; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+::selection { background: var(--line); }
 img { max-width: 100%; }
 
 /* ---------- top navigation (injected by js/site.js) ---------- */
@@ -67,12 +55,12 @@ img { max-width: 100%; }
   position: sticky; top: 0; z-index: 50; height: var(--nav-h); flex: none;
   display: flex; align-items: stretch; gap: 1.75rem; padding: 0 var(--gutter);
   background: var(--bg); border-bottom: 1px solid var(--line);
-  font-family: var(--font-ui); font-size: 1rem;
+  font-size: 1rem;
 }
-.site-nav a { display: flex; align-items: center; color: var(--ink-2); text-decoration: none; white-space: nowrap; border-block: 3px solid transparent; }
-.site-nav a:hover { color: var(--blue); }
-.site-nav .brand { font-weight: 700; font-size: 1.125rem; color: var(--ink); margin-right: 0.75rem; }
-.site-nav .current { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.site-nav a { display: flex; align-items: center; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav .brand { font-weight: 600; color: var(--ink); margin-right: 0.75rem; }
+.site-nav .current { color: var(--ink); font-weight: 600; }
 .site-nav .short { display: none; }
 
 /* ---------- page frame ---------- */
@@ -80,17 +68,20 @@ img { max-width: 100%; }
 .lead { color: var(--ink-2); font-size: 1.1875rem; line-height: 1.5; margin: 0.6rem 0 0; }
 .site-footer {
   flex: none; padding: 1.1rem var(--gutter) 1.4rem; border-top: 1px solid var(--line);
-  color: var(--muted); font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.5;
+  color: var(--muted); font-size: 0.9375rem; line-height: 1.5;
 }
 .site-footer p { margin: 0; }
 
-/* ---------- home and toolkit: plain lists of links ---------- */
-.index h2 { font-size: 1.625rem; margin: 2.25rem 0 0.75rem; }
-.index ul { margin: 0; padding-left: 1.4rem; font-size: 1.25rem; }
-.index h1 + ul { margin-top: 1.5rem; }
-.index li { margin: 0.45rem 0; }
-.index li a { text-decoration: none; }
-.index li a:hover { text-decoration: underline; }
+/* ---------- home, toolkit, learning sources: plain lists of links, one row each ---------- */
+.index h2 { font-size: 1.625rem; margin: 3rem 0 0.8rem; }
+.index h3 { font-size: 1rem; margin: 1.6rem 0 0.5rem; color: var(--muted); }
+.index h2 + h3 { margin-top: 0; }
+.index ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); font-size: 1.1875rem; }
+.index h1 + ul { margin-top: 2rem; }
+.index li { border-bottom: 1px solid var(--line); }
+.index li a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.9rem; padding: 0.65rem 0; text-decoration: none; }
+.index li a:hover { background: var(--soft); }
+.index .site { color: var(--muted); font-size: 0.9375rem; }
 
 /* ---------- document pages (topics) ---------- */
 .doc-layout {
@@ -100,19 +91,19 @@ img { max-width: 100%; }
 nav.toc {
   position: sticky; top: calc(var(--nav-h) + 1.5rem); max-height: calc(100vh - var(--nav-h) - 3rem); overflow-y: auto;
   border-right: 1px solid var(--line); padding-right: 1rem;
-  font-family: var(--font-ui); font-size: 0.9375rem; line-height: 1.35;
+  font-size: 0.9375rem; line-height: 1.35;
 }
-nav.toc summary { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; cursor: pointer; }
+nav.toc summary { font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; cursor: pointer; }
 nav.toc ol { list-style: none; margin: 0; padding: 0; }
 nav.toc ol ol { margin: 0 0 0.4rem; }
 nav.toc a { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); padding: 0.28rem 0.4rem; border-radius: 4px; color: var(--ink-2); text-decoration: none; }
 nav.toc > details > ol > li > a { font-weight: 600; color: var(--ink); }
 nav.toc a:hover { background: var(--soft); }
-nav.toc a.active { background: var(--blue-soft); color: var(--blue); }
+nav.toc a.active { background: var(--soft-2); color: var(--ink); }
 nav.toc .num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 article.doc { min-width: 0; }
-article.doc h2 { font-size: 1.75rem; margin: 3rem 0 1.1rem; padding-top: 1rem; border-top: 4px solid var(--title-line); }
+article.doc h2 { font-size: 1.75rem; margin: 3rem 0 1.1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 article.doc h3 { font-size: 1.375rem; margin: 2rem 0 0.9rem; }
 article.doc h4 { font-size: 1.125rem; margin: 1.4rem 0 0.7rem; }
 article.doc .secnum { color: var(--muted); font-weight: 400; margin-right: 0.7rem; }
@@ -131,7 +122,7 @@ article.doc > .lead { margin: 0.6rem 0 0; }
 .env.def { --line-c: var(--def-line); --text-c: var(--def-text); --fill-c: var(--def-fill); }
 .env.rem, .note { --line-c: var(--note-line); --text-c: var(--note-text); --fill-c: var(--note-fill); }
 .proof { --line-c: var(--proof-line); --text-c: var(--proof-text); --fill-c: var(--proof-fill); }
-.env-head, .proof-head, .note-head { font-family: var(--font-title); font-weight: 700; margin-bottom: 0.35rem; color: var(--text-c); }
+.env-head, .proof-head, .note-head { font-weight: 600; margin-bottom: 0.35rem; color: var(--text-c); }
 .env > :last-child, .note > :last-child, .proof > :last-child,
 .proof > ol.steps > li:last-child { margin-bottom: 0 !important; }
 .proof { position: relative; }
@@ -141,18 +132,18 @@ article.doc > .lead { margin: 0.6rem 0 0; }
 .env + .proof { margin-top: -0.8rem; } /* a proof sits close under its statement */
 article.doc ol.steps { list-style: none; counter-reset: step; padding-left: 0; }
 ol.steps > li { counter-increment: step; position: relative; padding-left: 2.3rem; margin-bottom: 1rem; }
-ol.steps > li::before { content: "(" counter(step) ")"; position: absolute; left: 0; font-family: var(--font-ui); color: var(--muted); }
+ol.steps > li::before { content: "(" counter(step) ")"; position: absolute; left: 0; color: var(--muted); }
 
 /* Always centered, and never taller than the window (the figures are 16:9). */
 figure.fig { margin: 1rem auto 2rem; max-width: min(62rem, (100vh - 11rem) * 16 / 9); text-align: center; }
 figure.fig img { display: block; width: 100%; height: auto; }
-figure.fig figcaption { margin-top: 0.4rem; color: var(--ink-2); font-family: var(--font-ui); font-size: 0.9375rem; }
+figure.fig figcaption { margin-top: 0.4rem; color: var(--ink-2); font-size: 0.9375rem; }
 figure.fig .fignum { font-weight: 700; color: var(--ink); }
 
 .table-scroll { overflow-x: auto; margin: 0 0 1.5rem; }
 table.data { border-collapse: collapse; width: 100%; line-height: 1.45; }
 table.data th, table.data td { padding: 0.6rem 1rem 0.6rem 0; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
-table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(--ink); }
+table.data thead th { font-weight: 600; border-bottom: 1px solid var(--ink); }
 
 .katex { font-size: 1.08em; }
 /* KaTeX adds an invisible absolutely positioned copy of each formula for screen readers. Without a positioned
