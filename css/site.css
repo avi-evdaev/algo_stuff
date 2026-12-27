@@ -4,6 +4,12 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap");
 
+/* Titles use the LaTeX font. This is the file KaTeX already loads for bold math, so it adds no new dependency. */
+@font-face {
+  font-family: "Computer Modern Bold"; font-weight: 700; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Bold.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light;
 
@@ -27,8 +33,9 @@
   --proof-line: #83c167;  --proof-text: #3f7a28;  --proof-fill: #f6fbf3;  /* GREEN_C */
   --def-line: #ff862f;    --def-text: #b84f00;    --def-fill: #fff7f0;    /* ORANGE */
   --note-line: #fc6255;   --note-text: #c9252b;   --note-fill: #fff5f4;   /* RED_C */
-  --title-line: #f4d345;  --title-text: #b88700;                          /* YELLOW_D */
+  --title-line: #f4d345;  --title-text: #e5a500;  --title-fill: #fffae3;  /* YELLOW_D */
 
+  --font-title: "Computer Modern Bold", "Source Serif 4", Georgia, serif;
   --font-ui: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
   --font-text: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
@@ -46,8 +53,8 @@ body {
   background: var(--bg); color: var(--ink);
   font-family: var(--font-text); font-size: 1.0625rem; line-height: 1.6;
 }
-h1, h2, h3, h4 { font-family: var(--font-ui); font-weight: 700; line-height: 1.2; text-wrap: balance; color: var(--title-text); }
-h1 { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); letter-spacing: -0.015em; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 700; line-height: 1.2; text-wrap: balance; color: var(--title-text); }
+h1 { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); margin: 0; }
 a { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 button { font: inherit; color: inherit; }
@@ -77,23 +84,23 @@ img { max-width: 100%; }
 }
 .site-footer p { margin: 0; }
 
-/* ---------- home and background: index of links ---------- */
-.index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: 2.5rem; }
-.index.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.index section { border-top: 4px solid var(--title-line); padding-top: 1rem; }
-/* The three rows (title, description, list) are shared by all sections, so the lists start on one line. */
-@supports (grid-template-rows: subgrid) {
-  .index section { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
-}
-.index h2 { font-size: 1.5rem; margin: 0 0 0.4rem; }
+/* ---------- home and background: index of links ----------
+   One full-width row per section: title and description on the left, link tiles on the right.
+   All rows use the same columns, so the tiles line up down the page. */
+.index { margin-top: 2rem; border-bottom: 1px solid var(--line); }
+.index section { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); column-gap: 3rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.index h2 { font-size: 1.5rem; margin: 0 0 0.35rem; }
 .index h2 a { color: inherit; text-decoration: none; }
-.index h2 a:hover { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; }
-.index section > p { margin: 0 0 1rem; color: var(--ink-2); }
-.linklist { list-style: none; margin: 0; padding: 0; font-family: var(--font-ui); }
-.linklist a { display: block; padding: 0.6rem 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-.linklist a:hover { color: var(--blue); background: var(--soft); }
-.linklist.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; align-content: start; }
-.linklist .desc { display: block; color: var(--muted); font-size: 0.9375rem; line-height: 1.4; }
+.index h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.index p { margin: 0; color: var(--ink-2); line-height: 1.5; }
+.index .empty { color: var(--muted); align-self: center; }
+.linklist { list-style: none; margin: 0; padding: 0; font-family: var(--font-ui);
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.75rem; align-content: start; }
+.linklist .wide { grid-column: span 2; }
+.linklist a { display: block; height: 100%; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius);
+              color: var(--ink); font-weight: 600; line-height: 1.4; text-decoration: none; }
+.linklist a:hover { border-color: var(--title-line); background: var(--title-fill); }
+.linklist .desc { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
 
 /* ---------- document pages (topics) ---------- */
 .doc-layout {
@@ -134,8 +141,7 @@ article.doc > .lead { margin: 0.6rem 0 0; }
 .env.def { --line-c: var(--def-line); --text-c: var(--def-text); --fill-c: var(--def-fill); }
 .env.rem, .note { --line-c: var(--note-line); --text-c: var(--note-text); --fill-c: var(--note-fill); }
 .proof { --line-c: var(--proof-line); --text-c: var(--proof-text); --fill-c: var(--proof-fill); }
-.env-head, .proof-head, .note-head { font-family: var(--font-ui); font-weight: 700; margin-bottom: 0.35rem; color: var(--text-c); }
-.env-head .env-title { font-weight: 600; }
+.env-head, .proof-head, .note-head { font-family: var(--font-title); font-weight: 700; margin-bottom: 0.35rem; color: var(--text-c); }
 .env > :last-child, .note > :last-child, .proof > :last-child,
 .proof > ol.steps > li:last-child { margin-bottom: 0 !important; }
 .proof { position: relative; }
@@ -170,7 +176,7 @@ table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(
   nav.toc { position: static; max-height: none; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 0.9rem; }
   nav.toc summary { margin: 0; }
   nav.toc details[open] summary { margin-bottom: 0.5rem; }
-  .index, .index.two { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .index section { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
 }
 @media (max-width: 700px) {
   .site-nav { gap: 1.1rem; }
@@ -178,6 +184,7 @@ table.data thead th { font-family: var(--font-ui); border-bottom: 2px solid var(
   .site-nav .full, .site-nav .home-item { display: none; }
   .site-nav .short { display: inline; }
   .page { padding-top: 1.5rem; }
+  .linklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .env, .proof, .note { padding: 0.9rem 1rem; }
   table.data { min-width: 38rem; }
 }
