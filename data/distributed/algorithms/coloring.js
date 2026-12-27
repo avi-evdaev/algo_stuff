@@ -209,3 +209,34 @@ CATALOG.algorithms.push({
   ],
   notes: String.raw`<b>Message size.</b> A message is one color out of $C$, so it has $\log C$ bits. Nothing is assumed about $C$, so this can be more than the $O(\log n)$ bits that CONGEST allows. If $C$ is polynomial in $n$, then $\log C = O(\log n)$, and the algorithm works in CONGEST too. <b>There is always a free color.</b> A node has at most $\Delta$ neighbors, so one of the first $\Delta + 1$ colors of its palette is free. So a node that moves, moves to the lower half of its palette. <b>The coloring stays legal.</b> Look at two neighbors in the same round. If they are in different palettes, their colors are always different, because a node never leaves its palette. If they are in the same palette, they cannot both move: only nodes with the color $i \cdot s - t$ move, and two neighbors do not have the same color. So when $v$ picks a free color, no neighbor in its palette changes at the same time. <b>The number of colors.</b> There are $k = C / (2(\Delta + 1))$ palettes. In every palette, the $\Delta + 1$ largest colors are removed, and $\Delta + 1$ colors are left. Together $$k (\Delta + 1) = \frac{C}{2}.$$ <b>If C is not divisible by 2(Δ + 1).</b> The last palette is smaller, and the number of colors is at most $$(\Delta + 1) \left\lceil \frac{C}{2(\Delta + 1)} \right\rceil.$$ <b>Compared to color reduction.</b> Color reduction removes one color in every round. Here every round removes $k$ colors, one from each palette. <b>Repeating it.</b> Every repetition takes $\Delta + 1$ rounds and halves the number of colors. So we get from $C$ colors to $\Delta + 1$ colors in $$O\!\left(\Delta \log \frac{C}{\Delta}\right) \text{ rounds},$$ instead of $C - \Delta$.`
 });
+
+// Source: recitation 5-6, section 3. A CONGEST algorithm: the only message is a color smaller than q < 8*Delta (the input color is never sent).
+// Colors start from 0 here, because the algorithm computes modulo q.
+CATALOG.algorithms.push({
+  id: 'd-color-polynomial-congest',
+  view: 'distributed',
+  problem: 'd-coloring',
+  row: 'd-congest',
+  source: 'tutorial',
+  name: 'Polynomial color reduction O(Δ)-coloring',
+  constraints: ['deterministic', 'input: a 16Δ²-coloring'],
+  complexity: String.raw`$O(\Delta)$ rounds`,
+  summary: String.raw`<b>Input.</b> A legal coloring $\psi$ of $G$ with $16\Delta^2$ colors. Every node $v$ knows its own color $\psi(v) \in \{0, \dots, 16\Delta^2 - 1\}$, and $\Delta$. <b>Output.</b> A legal coloring of $G$ with $q < 8\Delta$ colors: every node $v$ outputs $\varphi(v) \in \{0, \dots, q - 1\}$. <b>Idea.</b> The input color of a node gives it a line modulo a prime $q$. In round $x$ the node tries the color that its line has at the point $x$, and keeps it if no neighbor has the same color. Two different lines meet at most once, so every neighbor can disturb a node only a few times.`,
+  pseudocode: [
+    String.raw`\textbf{Input: } \text{a legal } 16\Delta^2\text{-coloring } \psi`,
+    String.raw`\textbf{Output: } \text{a legal } q\text{-coloring } \varphi, \quad q < 8\Delta`,
+    '',
+    String.raw`q \gets \text{the smallest prime larger than } 4\Delta \quad \triangleright\ \text{the same in all nodes}`,
+    String.raw`a, b \gets \text{the numbers in } \{0, \dots, 4\Delta - 1\} \text{ with } \psi(v) = a \cdot 4\Delta + b`,
+    String.raw`v \text{ is active}`,
+    String.raw`\textbf{for } x = 0, 1, \dots, q - 1: \quad \triangleright\ \text{one round for each } x`,
+    String.raw`    \textbf{if } v \text{ is active}:`,
+    String.raw`        c(v) \gets ((a + 1) x + b) \bmod q \quad \triangleright\ \text{the line of } v \text{ at the point } x`,
+    String.raw`    \text{send } c(v) \text{ to all neighbors}`,
+    String.raw`    \textbf{if } v \text{ is active and } c(v) \ne c(u) \text{ for every neighbor } u:`,
+    String.raw`        \varphi(v) \gets c(v)`,
+    String.raw`        v \text{ becomes inactive} \quad \triangleright\ c(v) \text{ never changes again}`,
+    String.raw`\textbf{return } \varphi(v)`
+  ],
+  notes: String.raw`<b>What is going on.</b> This is like the randomized $2\Delta$-coloring: try a color, and keep it if no neighbor has it. But the tries are not random. They are the values of a line, and the lines are chosen so that two neighbors rarely try the same color. <b>The line of a node.</b> The color $\psi(v) = a \cdot 4\Delta + b$ gives the line $$p_v(x) = (a + 1) x + b \pmod q.$$ Neighbors have different input colors, so they have different pairs $(a, b)$, and different lines. The slope $a + 1$ is between $1$ and $4\Delta < q$, so it is never $0$ modulo $q$. <b>Fact.</b> Two different lines modulo a prime $q$ meet in at most one point $x \in \{0, \dots, q - 1\}$. Proof: let the lines be $sx + b$ and $s'x + b'$. They meet when $(s - s') x = b' - b$ modulo $q$. If $s \ne s'$, we can divide by $s - s'$ because $q$ is prime, so there is exactly one such $x$. If $s = s'$, then $b \ne b'$, and there is none. <b>The coloring is legal.</b> Let $\{u, v\}$ be an edge. If both become inactive in the same round, each of them checked that $c(u) \ne c(v)$. If $u$ becomes inactive first, it keeps sending its color, so $v$ can only take a different one. <b>Every node finishes.</b> An active node $v$ fails in round $x$ only if some neighbor $u$ sends the same color. There are two cases. <b>Case 1, u is active.</b> Then the lines of $u$ and $v$ meet at $x$. By the fact, this happens at most once for each neighbor. <b>Case 2, u is inactive.</b> Then the line of $v$ meets the constant $\varphi(u)$, which is a line with slope $0$. The slope of $v$ is not $0$, so the lines are different, and again this happens at most once for each neighbor. <b>Running time.</b> There are at most $\Delta$ neighbors, so $v$ fails at most $2\Delta$ times, and it succeeds within $$2\Delta + 1 \le 4\Delta < q \text{ rounds}.$$ So $q$ rounds are enough for all nodes, and $q < 8\Delta$. <b>Why such a prime exists.</b> By Bertrand's postulate, for every integer $r > 1$ there is a prime between $r$ and $2r$. Take $r = 4\Delta$. <b>Message size.</b> A message is a number smaller than $q < 8\Delta$, which is $O(\log \Delta)$ bits. The input color $\psi(v)$ is never sent. <b>Another number of input colors.</b> The constant $16$ is not important. For an input with $C$ colors, replace $4\Delta$ by $\max(4\Delta, \lceil \sqrt{C} \rceil)$. If $C = O(\Delta^2)$, there are still $O(\Delta)$ colors and $O(\Delta)$ rounds.`
+});
